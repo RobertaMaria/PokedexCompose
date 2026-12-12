@@ -9,5 +9,6 @@ data class PokemonListResponse(
 )
 
 data class PokemonResponse(
+    @SerializedName ("name") val name: String = "",
     @SerializedName ("url") val url: String
 )

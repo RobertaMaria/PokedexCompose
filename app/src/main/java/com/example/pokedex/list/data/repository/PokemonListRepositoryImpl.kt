@@ -56,30 +56,74 @@ class PokemonListRepositoryImpl(
     }
 
     private var searchJob: Job? = null
+    private var cachedAllPokemonSummary: List<com.example.pokedex.list.data.api.model.PokemonResponse>? = null
 
     private fun fetchRemotePokemonIfMissing(query: String) {
         val remote = remoteDataSource ?: return
+        val cleanQuery = query.trim().lowercase()
+        if (cleanQuery.isBlank()) return
+
         searchJob?.cancel()
         searchJob = CoroutineScope(Dispatchers.IO).launch {
             try {
-                val pokemon = remote.getDetailsPokemonByNameOrId(query.trim().lowercase())
-                val existingPokemon = localDataSource.getPokemonById(pokemon.id)
-                if (existingPokemon == null) {
-                    val pokemonEntity = PokemonEntity(
-                        id = pokemon.id,
-                        name = pokemon.name,
-                        image = pokemon.image.other.officialImage.imageDefault,
-                        height = pokemon.height,
-                        weight = pokemon.weight,
-                        type = pokemon.types.map { it.type.typeName },
-                        stats = pokemon.stats.map { PokemonStats(it.baseStat, Stat(it.stat.statName)) },
-                        abilities = pokemon.abilities.map { it.ability.abilityName }
-                    )
-                    localDataSource.insertAll(listOf(pokemonEntity))
-                }
+                val pokemon = remote.getDetailsPokemonByNameOrId(cleanQuery)
+                savePokemonResponseToLocal(pokemon)
             } catch (_: Exception) {
-                // Not found or network error
+                if (cleanQuery.toIntOrNull() == null) {
+                    fetchMatchingPokemonsByPrefix(remote, cleanQuery)
+                }
             }
+        }
+    }
+
+    private suspend fun fetchMatchingPokemonsByPrefix(
+        remote: PokemonListRemoteDataSource,
+        prefix: String
+    ) {
+        try {
+            if (cachedAllPokemonSummary == null) {
+                val listResponse = remote.getListPokemon(limit = 2000, offset = 0)
+                cachedAllPokemonSummary = listResponse.results
+            }
+
+            val matchingSummaries = cachedAllPokemonSummary?.filter {
+                it.name.lowercase().startsWith(prefix)
+            }?.take(10) ?: emptyList()
+
+            for (summary in matchingSummaries) {
+                val idList = mapper.mapToIdsPokemon(
+                    com.example.pokedex.list.data.api.model.PokemonListResponse(
+                        null, null, listOf(summary)
+                    )
+                )
+                val id = idList.firstOrNull() ?: continue
+
+                if (localDataSource.getPokemonById(id) == null) {
+                    try {
+                        val pokemon = remote.getDetailsPokemon(id)
+                        savePokemonResponseToLocal(pokemon)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private suspend fun savePokemonResponseToLocal(pokemon: com.example.pokedex.list.data.api.model.PokemonDetailsResponse) {
+        val existingPokemon = localDataSource.getPokemonById(pokemon.id)
+        if (existingPokemon == null) {
+            val pokemonEntity = PokemonEntity(
+                id = pokemon.id,
+                name = pokemon.name,
+                image = pokemon.image.other.officialImage.imageDefault,
+                height = pokemon.height,
+                weight = pokemon.weight,
+                type = pokemon.types.map { it.type.typeName },
+                stats = pokemon.stats.map { PokemonStats(it.baseStat, Stat(it.stat.statName)) },
+                abilities = pokemon.abilities.map { it.ability.abilityName }
+            )
+            localDataSource.insertAll(listOf(pokemonEntity))
         }
     }
 
