@@ -6,6 +6,7 @@ import com.example.pokedex.common.database.dao.FavoriteDao
 import com.example.pokedex.common.database.entity.FavoriteEntity
 import com.example.pokedex.details.domain.usecase.GetPokemonDetailsUseCase
 import com.example.pokedex.details.view.factory.PokemonDetailsFactory
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
@@ -20,6 +21,7 @@ class PokemonDetailsViewModel(
 
     private val _uiState = MutableStateFlow<PokemonDetailsUiState>(PokemonDetailsUiState.Loading)
     val uiState = _uiState.asStateFlow()
+    private var favoriteJob: Job? = null
 
     init {
         onPokemonClicked()
@@ -27,13 +29,16 @@ class PokemonDetailsViewModel(
     }
 
     private fun observeFavoriteStatus() {
-        viewModelScope.launch {
+        favoriteJob?.cancel()
+        favoriteJob = viewModelScope.launch {
             favoriteDao.isFavorite(id).collect { isFav ->
                 val currentState = _uiState.value
                 if (currentState is PokemonDetailsUiState.Success) {
-                    _uiState.value = PokemonDetailsUiState.Success(
-                        currentState.pokemonDetailsUi.copy(isFavorite = isFav)
-                    )
+                    if (currentState.pokemonDetailsUi.isFavorite != isFav) {
+                        _uiState.value = PokemonDetailsUiState.Success(
+                            currentState.pokemonDetailsUi.copy(isFavorite = isFav)
+                        )
+                    }
                 }
             }
         }
@@ -69,16 +74,16 @@ class PokemonDetailsViewModel(
     }
 
     fun onEvolutionClicked(evolutionId: Int) {
+        if (id == evolutionId) return
         id = evolutionId
         updateIsLoaded()
         onPokemonClicked()
-        observeFavoriteStatus()
     }
 
     private fun updateIsLoaded() {
         _uiState.value = when (val currentState = _uiState.value) {
             is PokemonDetailsUiState.Success -> {
-                val updatedDetailsUi = currentState.pokemonDetailsUi.copy(isLoaded = true)
+                val updatedDetailsUi = currentState.pokemonDetailsUi.copy(id = id, isLoaded = true)
                 PokemonDetailsUiState.Success(updatedDetailsUi)
             }
             else -> currentState

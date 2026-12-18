@@ -17,6 +17,9 @@ import com.example.pokedex.list.domain.repository.PokemonListRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -42,6 +45,9 @@ class PokemonListRepositoryImpl(
             val query = searchId?.toString() ?: searchText
             fetchRemotePokemonIfMissing(query)
         }
+        if (selectedTypes.isNotEmpty()) {
+            fetchRemotePokemonsByTypes(selectedTypes)
+        }
 
         return Pager(
             config = PagingConfig(
@@ -56,7 +62,9 @@ class PokemonListRepositoryImpl(
     }
 
     private var searchJob: Job? = null
+    private var typeSearchJob: Job? = null
     private var cachedAllPokemonSummary: List<com.example.pokedex.list.data.api.model.PokemonResponse>? = null
+    private val cachedTypePokemonMap = mutableMapOf<String, List<com.example.pokedex.list.data.api.model.PokemonResponse>>()
 
     private fun fetchRemotePokemonIfMissing(query: String) {
         val remote = remoteDataSource ?: return
@@ -76,6 +84,46 @@ class PokemonListRepositoryImpl(
         }
     }
 
+    private fun fetchRemotePokemonsByTypes(types: List<String>) {
+        val remote = remoteDataSource ?: return
+        if (types.isEmpty()) return
+
+        typeSearchJob?.cancel()
+        typeSearchJob = CoroutineScope(Dispatchers.IO).launch {
+            for (type in types) {
+                val cleanType = type.trim().lowercase()
+                try {
+                    val pokemonSummaries = cachedTypePokemonMap.getOrPut(cleanType) {
+                        val typeResponse = remote.getPokemonsByType(cleanType)
+                        typeResponse.pokemon.map { it.pokemon }
+                    }
+
+                    coroutineScope {
+                        pokemonSummaries.map { summary ->
+                            async(Dispatchers.IO) {
+                                val idList = mapper.mapToIdsPokemon(
+                                    com.example.pokedex.list.data.api.model.PokemonListResponse(
+                                        null, null, listOf(summary)
+                                    )
+                                )
+                                val id = idList.firstOrNull() ?: return@async
+
+                                if (localDataSource.getPokemonById(id) == null) {
+                                    try {
+                                        val pokemon = remote.getDetailsPokemon(id)
+                                        savePokemonResponseToLocal(pokemon)
+                                    } catch (_: Exception) {
+                                    }
+                                }
+                            }
+                        }.awaitAll()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
     private suspend fun fetchMatchingPokemonsByPrefix(
         remote: PokemonListRemoteDataSource,
         prefix: String
@@ -90,21 +138,25 @@ class PokemonListRepositoryImpl(
                 it.name.lowercase().startsWith(prefix)
             }?.take(10) ?: emptyList()
 
-            for (summary in matchingSummaries) {
-                val idList = mapper.mapToIdsPokemon(
-                    com.example.pokedex.list.data.api.model.PokemonListResponse(
-                        null, null, listOf(summary)
-                    )
-                )
-                val id = idList.firstOrNull() ?: continue
+            coroutineScope {
+                matchingSummaries.map { summary ->
+                    async(Dispatchers.IO) {
+                        val idList = mapper.mapToIdsPokemon(
+                            com.example.pokedex.list.data.api.model.PokemonListResponse(
+                                null, null, listOf(summary)
+                            )
+                        )
+                        val id = idList.firstOrNull() ?: return@async
 
-                if (localDataSource.getPokemonById(id) == null) {
-                    try {
-                        val pokemon = remote.getDetailsPokemon(id)
-                        savePokemonResponseToLocal(pokemon)
-                    } catch (_: Exception) {
+                        if (localDataSource.getPokemonById(id) == null) {
+                            try {
+                                val pokemon = remote.getDetailsPokemon(id)
+                                savePokemonResponseToLocal(pokemon)
+                            } catch (_: Exception) {
+                            }
+                        }
                     }
-                }
+                }.awaitAll()
             }
         } catch (_: Exception) {
         }

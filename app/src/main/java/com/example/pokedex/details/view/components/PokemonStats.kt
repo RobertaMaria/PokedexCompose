@@ -23,7 +23,11 @@ import com.example.pokedex.details.view.model.Stat
 import com.example.pokedex.ui.theme.PokedexTheme
 
 @Composable
-fun PokemonStat(stats: List<PokemonStats>, colors: List<Color>) {
+fun PokemonStat(
+    stats: List<PokemonStats>,
+    colors: List<Color>,
+    pokemonId: Int = 0
+) {
     Card(
         modifier = Modifier
             .padding(all = 8.dp)
@@ -42,7 +46,7 @@ fun PokemonStat(stats: List<PokemonStats>, colors: List<Color>) {
                 fontWeight = FontWeight.Bold
             )
 
-            ProgressBarStat(stats = stats, colors = colors)
+            ProgressBarStat(stats = stats, colors = colors, pokemonId = pokemonId)
         }
     }
 }

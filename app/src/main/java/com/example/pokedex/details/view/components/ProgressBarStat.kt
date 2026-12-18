@@ -17,7 +17,11 @@ import com.example.pokedex.details.view.model.Stat
 import com.example.pokedex.ui.theme.PokedexTheme
 
 @Composable
-fun ProgressBarStat(stats: List<PokemonStats>, colors: List<Color>) {
+fun ProgressBarStat(
+    stats: List<PokemonStats>,
+    colors: List<Color>,
+    pokemonId: Int = 0
+) {
 
     stats.forEach { stat ->
         Row(
@@ -29,7 +33,7 @@ fun ProgressBarStat(stats: List<PokemonStats>, colors: List<Color>) {
 
             Text(text = stat.stat.name)
 
-            CustomProgressBar(baseStat = stat.baseStat, colors = colors)
+            CustomProgressBar(baseStat = stat.baseStat, colors = colors, pokemonId = pokemonId)
         }
     }
 }

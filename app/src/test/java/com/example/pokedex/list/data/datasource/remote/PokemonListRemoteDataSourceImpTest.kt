@@ -128,4 +128,28 @@ class PokemonListRemoteDataSourceImpTest {
             // Then
             coVerify(exactly = 1) { mockPokemonListService.getDetailsPokemon(pokemonId) }
         }
+
+    @Test
+    fun `getPokemonsByType WHEN service returns success THEN returns PokemonTypeResponse`() =
+        runTest {
+            // Given
+            val typeName = "fire"
+            val expectedResponse = com.example.pokedex.list.data.api.model.PokemonTypeResponse(
+                pokemon = listOf(
+                    com.example.pokedex.list.data.api.model.TypePokemonSlotResponse(
+                        pokemon = PokemonResponse(name = "charmander", url = "https://pokeapi.co/api/v2/pokemon/4/")
+                    )
+                )
+            )
+
+            coEvery { mockPokemonListService.getPokemonsByType(typeName) } returns expectedResponse
+
+            // When
+            val actualResponse = remoteDataSource.getPokemonsByType(typeName)
+
+            // Then
+            Assert.assertNotNull(actualResponse)
+            Assert.assertEquals(expectedResponse, actualResponse)
+            coVerify(exactly = 1) { mockPokemonListService.getPokemonsByType(typeName) }
+        }
 }

@@ -66,7 +66,8 @@ fun PokemonDetails(
         )
         PokemonStat(
             stats = pokemonDetailsUi.stats,
-            colors = pokemonDetailsUi.colours.map { it.getColor() }
+            colors = pokemonDetailsUi.colours.map { it.getColor() },
+            pokemonId = pokemonDetailsUi.id
         )
         PokemonFeatures(
             featuresUi = pokemonDetailsUi.featuresUi,

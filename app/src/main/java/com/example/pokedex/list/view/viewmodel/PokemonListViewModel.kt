@@ -85,8 +85,11 @@ class PokemonListViewModel(
     }
 
     fun setSearchText(text: String) {
-        _uiState.value = _uiState.value.copy(searchText = text, isInitialLoad = false)
-        _searchFilterState.value = _searchFilterState.value.copy(searchText = text, isInitialLoad = false)
+        val currentTypes = _uiState.value.selectedTypes
+        val isInitialLoad = text.isBlank() && currentTypes.isEmpty()
+
+        _uiState.value = _uiState.value.copy(searchText = text, isInitialLoad = isInitialLoad)
+        _searchFilterState.value = _searchFilterState.value.copy(searchText = text, isInitialLoad = isInitialLoad)
     }
 
     fun toggleSelectedType(type: String) {
@@ -96,12 +99,18 @@ class PokemonListViewModel(
         } else {
             currentTypes.add(type)
         }
-        _uiState.value = _uiState.value.copy(selectedTypes = currentTypes, isInitialLoad = false)
-        _searchFilterState.value = _searchFilterState.value.copy(selectedTypes = currentTypes, isInitialLoad = false)
+        val currentText = _uiState.value.searchText
+        val isInitialLoad = currentText.isBlank() && currentTypes.isEmpty()
+
+        _uiState.value = _uiState.value.copy(selectedTypes = currentTypes, isInitialLoad = isInitialLoad)
+        _searchFilterState.value = _searchFilterState.value.copy(selectedTypes = currentTypes, isInitialLoad = isInitialLoad)
     }
 
     fun clearFilters() {
-        _uiState.value = _uiState.value.copy(selectedTypes = emptyList(), isInitialLoad = false)
-        _searchFilterState.value = _searchFilterState.value.copy(selectedTypes = emptyList(), isInitialLoad = false)
+        val currentText = _uiState.value.searchText
+        val isInitialLoad = currentText.isBlank()
+
+        _uiState.value = _uiState.value.copy(selectedTypes = emptyList(), isInitialLoad = isInitialLoad)
+        _searchFilterState.value = _searchFilterState.value.copy(selectedTypes = emptyList(), isInitialLoad = isInitialLoad)
     }
 }

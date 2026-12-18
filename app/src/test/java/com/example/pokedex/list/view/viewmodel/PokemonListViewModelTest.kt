@@ -116,30 +116,34 @@ class PokemonListViewModelTest {
         }
 
     @Test
-    fun `when toggleSelectedType is called twice with same type, then type is removed`() =
+    fun `when toggleSelectedType is called twice with same type, then type is removed and isInitialLoad is true`() =
         runTest {
             val typeToToggle = "fire"
 
             viewModel.toggleSelectedType(typeToToggle)
+            Assert.assertFalse(viewModel.uiState.value.isInitialLoad)
+
             viewModel.toggleSelectedType(typeToToggle)
 
             val currentState = viewModel.uiState.value
             Assert.assertEquals(emptyList<String>(), currentState.selectedTypes)
+            Assert.assertTrue(currentState.isInitialLoad)
         }
 
     @Test
-    fun `when clearFilters is called, then selectedTypes is cleared`() =
+    fun `when clearFilters is called, then selectedTypes is cleared and isInitialLoad is true`() =
         runTest {
             viewModel.toggleSelectedType("fire")
             viewModel.toggleSelectedType("water")
 
             var currentState = viewModel.uiState.value
             Assert.assertEquals(2, currentState.selectedTypes.size)
+            Assert.assertFalse(currentState.isInitialLoad)
 
             viewModel.clearFilters()
 
             currentState = viewModel.uiState.value
             Assert.assertEquals(emptyList<String>(), currentState.selectedTypes)
-            Assert.assertFalse(currentState.isInitialLoad)
+            Assert.assertTrue(currentState.isInitialLoad)
         }
 }
