@@ -1,5 +1,7 @@
 package com.example.pokedex.details.view.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -40,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -443,7 +446,9 @@ private fun StatsComparisonCard(
                     val1 = stat1,
                     val2 = stat2,
                     color1 = color1,
-                    color2 = color2
+                    color2 = color2,
+                    pokemon1Id = pokemon1.id,
+                    pokemon2Id = pokemon2.id
                 )
             }
 
@@ -456,6 +461,8 @@ private fun StatsComparisonCard(
                 val2 = totalStats2,
                 color1 = color1,
                 color2 = color2,
+                pokemon1Id = pokemon1.id,
+                pokemon2Id = pokemon2.id,
                 isTotalRow = true
             )
         }
@@ -469,12 +476,37 @@ private fun CompareStatRow(
     val2: Int,
     color1: Color,
     color2: Color,
+    pokemon1Id: Int,
+    pokemon2Id: Int,
     isTotalRow: Boolean = false
 ) {
     val p1Winner = val1 > val2
     val p2Winner = val2 > val1
 
     val maxVal = if (isTotalRow) 720f else MAX_STAT_VALUE
+
+    val progress1 = remember(pokemon1Id, val1) { Animatable(0f) }
+    val progress2 = remember(pokemon2Id, val2) { Animatable(0f) }
+
+    LaunchedEffect(pokemon1Id, val1) {
+        progress1.animateTo(
+            targetValue = (val1 / maxVal).coerceIn(0f, 1f),
+            animationSpec = tween(
+                durationMillis = 800,
+                easing = FastOutSlowInEasing
+            )
+        )
+    }
+
+    LaunchedEffect(pokemon2Id, val2) {
+        progress2.animateTo(
+            targetValue = (val2 / maxVal).coerceIn(0f, 1f),
+            animationSpec = tween(
+                durationMillis = 800,
+                easing = FastOutSlowInEasing
+            )
+        )
+    }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -521,7 +553,7 @@ private fun CompareStatRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             LinearProgressIndicator(
-                progress = { (val1 / maxVal).coerceIn(0f, 1f) },
+                progress = { progress1.value },
                 modifier = Modifier
                     .weight(1f)
                     .height(8.dp)
@@ -531,7 +563,7 @@ private fun CompareStatRow(
             )
 
             LinearProgressIndicator(
-                progress = { (val2 / maxVal).coerceIn(0f, 1f) },
+                progress = { progress2.value },
                 modifier = Modifier
                     .weight(1f)
                     .height(8.dp)
