@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,14 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -70,28 +69,11 @@ fun SearchScreen(
         }
     }
 
-    var previousSearchText by rememberSaveable { mutableStateOf(searchText) }
-    var previousSelectedTypes by rememberSaveable { mutableStateOf(selectedTypes.joinToString(",")) }
-    var shouldScrollToTop by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(searchText, selectedTypes) {
-        val currentTypesString = selectedTypes.joinToString(",")
-        if (searchText != previousSearchText || currentTypesString != previousSelectedTypes) {
-            previousSearchText = searchText
-            previousSelectedTypes = currentTypesString
-            shouldScrollToTop = true
-            listState.scrollToItem(0)
-        }
-    }
-
-    LaunchedEffect(pokemonLazyPagingItems.loadState.refresh) {
-        if (shouldScrollToTop && pokemonLazyPagingItems.loadState.refresh is LoadState.NotLoading) {
-            listState.scrollToItem(0)
-            shouldScrollToTop = false
-        }
-    }
-
     Box(modifier = modifier.fillMaxSize()) {
+        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+        val listBottomPadding = maxOf(88.dp, imeBottomPadding + 16.dp)
+        val buttonBottomPadding = maxOf(80.dp, imeBottomPadding + 16.dp)
+
         Column(modifier = Modifier.fillMaxWidth()) {
             SearchTextField(
                 searchText = searchText,
@@ -202,7 +184,7 @@ fun SearchScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 state = listState,
-                contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = listBottomPadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(
@@ -241,7 +223,7 @@ fun SearchScreen(
             coroutineScope = coroutineScope,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 80.dp)
+                .padding(bottom = buttonBottomPadding)
         )
     }
 }
