@@ -10,7 +10,8 @@ sealed interface CompareUiState {
         val totalStats1: Int,
         val totalStats2: Int,
         val pokemon1WeakAgainst2: Boolean,
-        val pokemon2WeakAgainst1: Boolean
+        val pokemon2WeakAgainst1: Boolean,
+        val isReloading: Boolean = false
     ) : CompareUiState
     object Error : CompareUiState
 }

@@ -1,5 +1,7 @@
 package com.example.pokedex.details.view.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -144,36 +147,54 @@ private fun CompareSuccessContent(
 ) {
     val scrollState = rememberScrollState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Top Card comparing Pokemon 1 vs Pokemon 2 Header
-        CompareHeaderCard(
-            pokemon1 = successState.pokemon1,
-            pokemon2 = successState.pokemon2,
-            onPokemon1Changed = onPokemon1Changed,
-            onPokemon2Changed = onPokemon2Changed
-        )
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (successState.isReloading) 0.4f else 1.0f,
+        animationSpec = tween(durationMillis = 300),
+        label = "compareContentAlpha"
+    )
 
-        // Type Advantage Warning Card
-        TypeAdvantageCard(
-            pokemon1 = successState.pokemon1,
-            pokemon2 = successState.pokemon2,
-            p1WeakAgainst2 = successState.pokemon1WeakAgainst2,
-            p2WeakAgainst1 = successState.pokemon2WeakAgainst1
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = contentAlpha }
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Top Card comparing Pokemon 1 vs Pokemon 2 Header
+            CompareHeaderCard(
+                pokemon1 = successState.pokemon1,
+                pokemon2 = successState.pokemon2,
+                onPokemon1Changed = onPokemon1Changed,
+                onPokemon2Changed = onPokemon2Changed
+            )
 
-        // Stats Comparison Card
-        StatsComparisonCard(
-            pokemon1 = successState.pokemon1,
-            pokemon2 = successState.pokemon2,
-            totalStats1 = successState.totalStats1,
-            totalStats2 = successState.totalStats2
-        )
+            // Type Advantage Warning Card
+            TypeAdvantageCard(
+                pokemon1 = successState.pokemon1,
+                pokemon2 = successState.pokemon2,
+                p1WeakAgainst2 = successState.pokemon1WeakAgainst2,
+                p2WeakAgainst1 = successState.pokemon2WeakAgainst1
+            )
+
+            // Stats Comparison Card
+            StatsComparisonCard(
+                pokemon1 = successState.pokemon1,
+                pokemon2 = successState.pokemon2,
+                totalStats1 = successState.totalStats1,
+                totalStats2 = successState.totalStats2
+            )
+        }
+
+        if (successState.isReloading) {
+            Box(
+                modifier = Modifier.matchParentSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                LoadingAnimation(isCentered = true)
+            }
+        }
     }
 }
 

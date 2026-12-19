@@ -26,7 +26,12 @@ class CompareViewModel(
     fun loadComparison(newId1: Int = id1, newId2: Int = id2) {
         id1 = newId1
         id2 = newId2
-        _uiState.value = CompareUiState.Loading
+        if (_uiState.value !is CompareUiState.Success) {
+            _uiState.value = CompareUiState.Loading
+        } else {
+            val currentSuccess = _uiState.value as CompareUiState.Success
+            _uiState.value = currentSuccess.copy(isReloading = true)
+        }
         viewModelScope.launch {
             compareUseCase(id1, id2)
                 .catch {
@@ -41,7 +46,8 @@ class CompareViewModel(
                         totalStats1 = result.totalStats1,
                         totalStats2 = result.totalStats2,
                         pokemon1WeakAgainst2 = result.pokemon1WeakAgainst2,
-                        pokemon2WeakAgainst1 = result.pokemon2WeakAgainst1
+                        pokemon2WeakAgainst1 = result.pokemon2WeakAgainst1,
+                        isReloading = false
                     )
                 }
         }
