@@ -30,6 +30,11 @@
             android:exported="false"
             android:theme="@style/Theme.Pokedex">
         </activity>
+        <activity
+            android:name=".details.view.screen.CompareActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pokedex">
+        </activity>
     </application>
 
 </manifest>

@@ -43,8 +43,9 @@ class PokemonDetailsActivity : ComponentActivity() {
 
         when (uiState) {
             is PokemonDetailsUiState.Success -> {
+                val detailsUi = (uiState as PokemonDetailsUiState.Success).pokemonDetailsUi
                 DetailsScreen(
-                    pokemonDetailsUi = (uiState as PokemonDetailsUiState.Success).pokemonDetailsUi,
+                    pokemonDetailsUi = detailsUi,
                     onClickEvolution = { id ->
                         viewModel.onEvolutionClicked(id)
                     },
@@ -53,6 +54,11 @@ class PokemonDetailsActivity : ComponentActivity() {
                     },
                     onToggleShiny = {
                         viewModel.toggleShinyView()
+                    },
+                    onCompareClick = {
+                        val currentId = detailsUi.id
+                        val defaultTargetId = if (currentId == 1) 4 else 1
+                        startActivity(CompareActivity.newInstance(this@PokemonDetailsActivity, currentId, defaultTargetId))
                     }
                 )
             }

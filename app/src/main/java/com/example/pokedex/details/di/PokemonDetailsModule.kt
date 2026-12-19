@@ -42,6 +42,7 @@ val detailsModule = module {
 
     // Use Cases
     factory { GetPokemonDetailsUseCase(get()) }
+    factory { com.example.pokedex.details.domain.usecase.ComparePokemonsUseCase(get()) }
 
     // Factories
     factory { PokemonDetailsFactory(androidContext()) }
@@ -53,6 +54,15 @@ val detailsModule = module {
             useCase = get(),
             factory = get(),
             favoriteDao = get()
+        )
+    }
+
+    viewModel { (id1: Int, id2: Int) ->
+        com.example.pokedex.details.view.viewmodel.CompareViewModel(
+            id1 = id1,
+            id2 = id2,
+            compareUseCase = get(),
+            factory = get()
         )
     }
 }

@@ -3,10 +3,12 @@ package com.example.pokedex.details.view.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -29,7 +31,8 @@ import com.example.pokedex.details.view.model.PokemonDetailsUi
 fun PokemonDetails(
     pokemonDetailsUi: PokemonDetailsUi,
     onToggleFavorite: () -> Unit = {},
-    onToggleShiny: () -> Unit = {}
+    onToggleShiny: () -> Unit = {},
+    onCompareClick: () -> Unit = {}
 ) {
     val currentImage = if (pokemonDetailsUi.isShowingShiny && pokemonDetailsUi.imageShiny.isNotBlank()) {
         pokemonDetailsUi.imageShiny
@@ -74,17 +77,33 @@ fun PokemonDetails(
                 modifier = Modifier.align(Alignment.CenterStart)
             )
 
-            SmallFloatingActionButton(
-                onClick = onToggleFavorite,
+            Row(
                 modifier = Modifier.align(Alignment.CenterEnd),
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (pokemonDetailsUi.isFavorite) Color.Red else MaterialTheme.colorScheme.onSurfaceVariant
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = if (pokemonDetailsUi.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "Favorito"
-                )
+                SmallFloatingActionButton(
+                    onClick = onCompareClick,
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.CompareArrows,
+                        contentDescription = "Comparar"
+                    )
+                }
+
+                SmallFloatingActionButton(
+                    onClick = onToggleFavorite,
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (pokemonDetailsUi.isFavorite) Color.Red else MaterialTheme.colorScheme.onSurfaceVariant
+                ) {
+                    Icon(
+                        imageVector = if (pokemonDetailsUi.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "Favorito"
+                    )
+                }
             }
         }
 

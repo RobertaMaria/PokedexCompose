@@ -161,6 +161,12 @@ Ao abrir os detalhes de um pokémon, você visualiza:
 - Dark Mode automático integrado ao tema
 - **Preservação de Estado da UI**: Uso de `rememberSaveableStateHolder` para manter a posição exata de rolagem da lista (`LazyListState`) e a aba ativa ao navegar
 
+### 7️⃣ Comparador de Pokémons (Lado a Lado)
+- 📊 **Confronto de Atributos**: Comparativo direto de HP, Ataque, Defesa, Sp. Atk, Sp. Def e Velocidade com barras visuais e destaque para o vencedor (🏆)
+- 📈 **Total Base Stats**: Comparação da soma total de poder de combate
+- ⚔️ **Vantagem Elemental de Tipo**: Análise automatizada de fraquezas e ataques super efetivos entre os dois Pokémons
+- ✏️ **Seleção Dinâmica**: Possibilidade de alterar o ID de qualquer um dos dois Pokémons diretamente na tela para comparar qualquer combinação desejada
+
 ---
 
 ## 🚀 Como Usar
@@ -277,7 +283,6 @@ A aplicação possui testes unitários e de integração abrangentes:
 
 ## 📝 Roadmap Futuro
 
-- [ ] **Comparador de Pokémons** - Comparação lado a lado de estatísticas, tipos e fraquezas de dois pokémons
 - [ ] **Gerenciador de Equipe (Team Builder)** - Montagem e salvamento de times de até 6 pokémons para batalha
 - [ ] **Widget para Home Screen** - Widget interativo em Jetpack Glance exibindo o Pokémon do dia ou favoritos
 - [ ] **Gritos do Pokémon (Pokémon Cries)** - Player de áudio integrado com Jetpack Media3/ExoPlayer para tocar os sons dos Pokémons

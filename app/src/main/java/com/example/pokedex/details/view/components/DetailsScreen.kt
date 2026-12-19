@@ -40,7 +40,8 @@ fun DetailsScreen(
     pokemonDetailsUi: PokemonDetailsUi,
     onClickEvolution: (id: Int) -> Unit = {},
     onToggleFavorite: () -> Unit = {},
-    onToggleShiny: () -> Unit = {}
+    onToggleShiny: () -> Unit = {},
+    onCompareClick: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
@@ -102,7 +103,8 @@ fun DetailsScreen(
                         PokemonDetails(
                             pokemonDetailsUi = pokemonDetailsUi,
                             onToggleFavorite = onToggleFavorite,
-                            onToggleShiny = onToggleShiny
+                            onToggleShiny = onToggleShiny,
+                            onCompareClick = onCompareClick
                         )
                     }
                 }
