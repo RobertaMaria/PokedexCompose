@@ -83,7 +83,7 @@ class PokemonDetailsViewModel(
     private fun updateIsLoaded() {
         _uiState.value = when (val currentState = _uiState.value) {
             is PokemonDetailsUiState.Success -> {
-                val updatedDetailsUi = currentState.pokemonDetailsUi.copy(id = id, isLoaded = true)
+                val updatedDetailsUi = currentState.pokemonDetailsUi.copy(isLoaded = true)
                 PokemonDetailsUiState.Success(updatedDetailsUi)
             }
             else -> currentState

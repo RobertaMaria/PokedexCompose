@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,8 +38,12 @@ fun EvolutionItem(
     } else {
         SolidColor(Color.LightGray)
     }
-    val primaryColor = highlightColors.firstOrNull() ?: MaterialTheme.colorScheme.primary
-    val textColor = if (isSelected) primaryColor else MaterialTheme.colorScheme.onSurface
+
+    val textBrush = if (isSelected) {
+        Brush.linearGradient(colors = highlightColors.duplicateIfSingle())
+    } else {
+        SolidColor(MaterialTheme.colorScheme.onSurface)
+    }
 
     Column(
         modifier = Modifier.clickable {
@@ -65,7 +70,7 @@ fun EvolutionItem(
             text = evolution.name,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            color = textColor,
+            style = TextStyle(brush = textBrush),
             modifier = Modifier.padding(top = 4.dp)
         )
 
@@ -73,7 +78,7 @@ fun EvolutionItem(
             text = evolution.id.formatPokemonId(),
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            color = textColor
+            style = TextStyle(brush = textBrush)
         )
     }
 }
