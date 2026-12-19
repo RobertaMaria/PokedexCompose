@@ -16,12 +16,14 @@ Uma aplicação Android moderna e elegante para explorar informações sobre Pok
 ## 📱 Sobre o Projeto
 
 Pokédex Compose é uma aplicação que permite aos usuários:
-- 🔍 **Listar Pokémons** com paginação eficiente
-- 🎯 **Buscar Pokémons** por ID ou nome completo
-- 📊 **Visualizar detalhes** incluindo stats, tipos, habilidades e evoluções
-- 💾 **Cache local** de dados para uso offline
+- 🔍 **Listar Pokémons** com paginação inteligente e cache local
+- 🎯 **Buscar Pokémons** por ID ou nome completo e **filtrar por múltiplos tipos**
+- 📊 **Visualizar detalhes completos**: stats, habilidades, fraquezas/resistências e cadeia evolutiva interativa
+- 🤖 **Tradução automática offline** das descrições utilizando Google ML Kit
+- ❤️ **Gerenciar favoritos** salvos localmente
+- 💾 **Cache local inteligente** de dados para uso offline
 
-A aplicação segue as melhores práticas de arquitetura, padrões de design e utiliza as bibliotecas mais modernas do Android.
+A aplicação segue as melhores práticas de arquitetura Android moderna, padrões de design e utilização de bibliotecas Jetpack.
 
 ---
 
@@ -34,19 +36,23 @@ A aplicação segue as melhores práticas de arquitetura, padrões de design e u
 - **Java 11** - Compilação com target moderno
 
 ### Arquitetura & Padrões
-- **Clean Architecture** - Separação de responsabilidades em camadas
+- **Clean Architecture** - Separação de responsabilidades em camadas (Data, Domain, Presentation)
 - **MVVM** - Model-View-ViewModel para gerenciamento de estado
-- **Repository Pattern** - Abstração de dados
-- **RemoteMediator + Paging 3** - Paginação eficiente com cache
+- **Repository Pattern** - Abstração da fonte de dados
+- **RemoteMediator + Paging 3** - Paginação eficiente com cache local no Room
 
-### Networking
+### AI & On-Device Machine Learning
+- **Google ML Kit Translate** - Tradução on-device automática das descrições de espécies de inglês para português
+
+### Networking & Image Loading
 - **Retrofit 2** - Cliente HTTP type-safe
 - **OkHttp** - Interceptação e logging de requisições
 - **GSON** - Serialização/Desserialização JSON
+- **Coil** - Carregamento de imagens assíncrono e em cache com suporte Compose
 
-### Persistência
+### Persistência Local
 - **Room Database** - ORM SQLite com Type Safety
-- **KSP (Kotlin Symbol Processing)** - Compilação de anotações
+- **KSP (Kotlin Symbol Processing)** - Compilação de anotações Kotlin
 
 ### Injeção de Dependência
 - **Koin** - Framework DI leve e intuitivo
@@ -54,8 +60,8 @@ A aplicação segue as melhores práticas de arquitetura, padrões de design e u
 ### Testes
 - **JUnit 4** - Testes unitários
 - **Mockk** - Mocks para testes
-- **Turbine** - Testes de Flows
-- **Espresso** - Testes de UI
+- **Turbine** - Testes de Kotlin Flows
+- **Espresso** - Testes de UI de instrumentação
 - **Architecture Core Testing** - Testes de LiveData/StateFlow
 
 ---
@@ -70,52 +76,49 @@ PokedexCompose/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/example/pokedex/
-│   │   │   │   ├── common/          # Código compartilhado
-│   │   │   │   │   ├── database/    # Banco de dados
-│   │   │   │   │   ├── di/          # Injeção de dependência (Koin)
-│   │   │   │   │   ├── retrofit/    # Configuração HTTP
-│   │   │   │   │   └── model/       # Modelos comuns
+│   │   │   │   ├── common/          # Código compartilhado (DB, DI, Retrofit)
+│   │   │   │   │   ├── database/    # Room DB e Favoritos Dao/Entity
+│   │   │   │   │   ├── di/          # Módulos Koin
+│   │   │   │   │   ├── retrofit/    # Cliente HTTP
+│   │   │   │   │   └── model/       # Enums e modelos compartilhados
 │   │   │   │   │
-│   │   │   │   ├── list/            # Feature: Lista de Pokémons
-│   │   │   │   │   ├── data/        # Data Layer (DAO, API, Mappers)
+│   │   │   │   ├── list/            # Feature: Lista, Busca e Favoritos
+│   │   │   │   │   ├── data/        # Data Layer (DAO, API, Mappers, RemoteMediator)
 │   │   │   │   │   ├── domain/      # Domain Layer (Use Cases, Repositories)
-│   │   │   │   │   └── view/        # Presentation Layer (UI, ViewModel)
+│   │   │   │   │   └── view/        # Presentation Layer (UI Compose, ViewModels)
 │   │   │   │   │
 │   │   │   │   ├── details/         # Feature: Detalhes do Pokémon
-│   │   │   │   │   ├── data/        # Data Layer
+│   │   │   │   │   ├── data/        # Data Layer & Translator (ML Kit)
 │   │   │   │   │   ├── domain/      # Domain Layer
 │   │   │   │   │   └── view/        # Presentation Layer
 │   │   │   │   │
-│   │   │   │   ├── ui/              # Temas e estilos globais
-│   │   │   │   └── utils/           # Funções utilitárias
+│   │   │   │   ├── ui/              # Temas e cores globais
+│   │   │   │   └── utils/           # Funções utilitárias e extensões
 │   │   │   │
 │   │   │   └── AndroidManifest.xml
 │   │   │
 │   │   ├── test/                    # Testes unitários
 │   │   └── androidTest/             # Testes de instrumentação
 │   │
-│   └── build.gradle.kts             # Build config com versões
+│   └── build.gradle.kts             # Build config do módulo
 │
 ├── gradle/
-│   └── libs.versions.toml           # Gerenciamento de dependências
+│   └── libs.versions.toml           # Version Catalog de dependências
 │
 └── build.gradle.kts
 ```
 
-### Fluxo de Dados
+### Fluxo de Dados (Data Flow)
 
-```
-UI (Compose) 
-    ↓
-ViewModel (State Management)
-    ↓
-Use Case (Business Logic)
-    ↓
-Repository (Abstração de dados)
-    ↓
-Data Sources (Local DB + Remote API)
-    ↓
-Room Database / PokéAPI
+```mermaid
+graph TD
+    UI[Compose UI / Screens] -->|Observa StateFlow| ViewModel[ViewModel]
+    ViewModel -->|Executa| UseCase[Domain Use Cases]
+    UseCase -->|Consulta| Repository[Pokemon Repository]
+    Repository -->|Gerencia| RemoteMediator[RemoteMediator / Paging 3]
+    RemoteMediator -->|Cache Local| Room[Room Database / SQLite]
+    RemoteMediator -->|Requisições HTTP| Retrofit[Retrofit / PokéAPI v2]
+    DetailsData[Details Data Layer] -->|Tradução On-Device| MLKit[Google ML Kit Translate]
 ```
 
 ---
@@ -123,30 +126,39 @@ Room Database / PokéAPI
 ## 📚 Funcionalidades Principais
 
 ### 1️⃣ Listagem de Pokémons
-- Paginação com **Paging 3**
-- RemoteMediator sincroniza dados da API com o banco local
-- Cache inteligente com apenas os dados necessários
+- Paginação com **Paging 3** para rolagem fluida
+- **RemoteMediator** sincroniza automaticamente dados da API com o banco local
+- **Indicador de carregamento temático**: Animação de Pokébola com `rememberInfiniteTransition`
 
-### 2️⃣ Busca de Pokémons
-- **Busca por nome exato**: Digite "pikachu" e encontre-o
-- **Busca por ID**: Use o identificador numérico do pokémon
+### 2️⃣ Busca & Filtros por Tipo
+- **Busca por nome exato**: Digite o nome do pokémon (ex: "pikachu")
+- **Busca por ID**: Digite o número identificador do pokémon (ex: "25")
+- **Filtro por múltiplos tipos**: Dropdown com checkboxes para filtrar por um ou mais tipos (Grama, Fogo, Água, etc.)
 
 ### 3️⃣ Detalhes do Pokémon
-Ao abrir um pokémon, você vê:
-- 🖼️ Imagem oficial de alta qualidade
-- 📊 **Stats**: HP, Ataque, Defesa, Sp. Atk, Sp. Def, Velocidade
-- 🏷️ **Tipos**: Todos os tipos do pokémon
-- 🎯 **Habilidades**: Listagem de habilidades especiais
-- ⚡ **Relações de dano**: Tipos super efetivos e resistências
-- 📈 **Evoluções**: Cadeia evolutiva completa
-- 📝 **Descrição**: Informações da espécie
+Ao abrir os detalhes de um pokémon, você visualiza:
+- 🖼️ **Arte Oficial**: Imagem de alta qualidade via Coil com cache inteligente
+- 📊 **Stats Atributos**: HP, Ataque, Defesa, Sp. Atk, Sp. Def e Velocidade com barras de progresso coloridas
+- 🏷️ **Tipos**: Tags visuais coloridas de acordo com o elemento
+- 🎯 **Habilidades**: Habilidades especiais do pokémon
+- ⚡ **Relações de Dano & Fraquezas**: Cálculo de multiplicadores de dano, super efetividade e imunidades
+- 📈 **Cadeia Evolutiva Interativa**: Árvore de evolução completa com suporte a navegação direta ao clicar em qualquer evolução
+- 📝 **Descrição traduzida**: Informações da espécie traduzidas automaticamente via ML Kit
 
-### 4️⃣ Design & UX
+### 4️⃣ Tradução Automática no Dispositivo (Google ML Kit)
+- As descrições originais da PokéAPI são em inglês e são traduzidas automaticamente para português **no próprio dispositivo** utilizando a API do **Google ML Kit Translate**
+- Operação assíncrona com suporte a fallback gracioso caso o modelo não esteja baixado
+
+### 5️⃣ Gerenciamento de Favoritos
+- ❤️ **Salvar Favoritos**: Adicione ou remova qualquer pokémon da lista de favoritos com um toque
+- 💾 **Persistência Local no Room**: Dados mantidos de forma persistente no banco de dados local (`favorite_table`)
+- 📋 **Aba Dedicada**: Navegação rápida via barra inferior (BottomNavigation) para consultar Pokémons favoritados
+
+### 6️⃣ Design, UX & Preservação de Estado
 - Interface moderna com **Material Design 3**
-- Paleta de cores adaptada por tipo de pokémon
-- Animações suaves para melhor experiência
-- Dark mode automático
-- Responsivo para diferentes tamanhos de tela
+- Paleta de cores dinâmica ajustada por tipo de pokémon
+- Dark Mode automático integrado ao tema
+- **Preservação de Estado da UI**: Uso de `rememberSaveableStateHolder` para manter a posição exata de rolagem da lista (`LazyListState`) e a aba ativa ao navegar
 
 ---
 
@@ -162,44 +174,24 @@ Ao abrir um pokémon, você vê:
 
 1. **Clone o repositório**
 ```bash
-git clone https://github.com/seu-usuario/pokedex-compose.git
+git clone https://github.com/RobertaMaria/PokedexCompose.git
 cd PokedexCompose
 ```
 
 2. **Abra no Android Studio**
-```bash
-# Android Studio deve detectar automaticamente
-open -a "Android Studio" .
-```
+- Abra a pasta do projeto no Android Studio.
 
 3. **Sincronize as dependências**
-- Android Studio fará isso automaticamente
-- Ou execute: `./gradlew build`
+- O Gradle fará o sync automaticamente ou execute `./gradlew build` via terminal.
 
 4. **Execute a aplicação**
-- Conecte um dispositivo/emulador
-- Clique em "Run" (▶️) ou pressione Shift + F10
-
-### Uso da Aplicação
-
-#### Tela de Lista
-1. Abra a aplicação
-2. Role para explorar pokémons
-3. Clique em qualquer pokémon para ver detalhes
-
-#### Busca
-- **Por Nome**: Digite "pikachu" na barra de busca
-- **Por ID**: Digite "25" para encontrar Pikachu
-
-#### Tela de Detalhes
-- Deslize para cima para ver mais informações
-- Toque em um pokémon da cadeia evolutiva para vê-lo
+- Conecte um dispositivo físico ou inicie um emulador Android e clique em **Run (▶️)**.
 
 ---
 
 ## 🔌 API Integrada
 
-A aplicação utiliza a **PokéAPI v2** (https://pokeapi.co/)
+A aplicação consome a **PokéAPI v2** (https://pokeapi.co/)
 
 ### Endpoints Utilizados
 
@@ -212,142 +204,89 @@ A aplicação utiliza a **PokéAPI v2** (https://pokeapi.co/)
 | Cadeia evolutiva | `GET /evolution-chain/{id}` | Detalhes |
 | Relações de tipo | `GET /type/{name}` | Detalhes |
 
-**Notas importantes:**
-- ✅ Suporta busca por nome exato (pikachu ✓, pika ✗)
-- ✅ Suporta busca por ID numérico
-- ❌ Não suporta busca por substring (sem autocomplete)
-- ✅ Sem autenticação necessária
-
 ---
 
 ## 💾 Banco de Dados Local
 
 ### Estratégia de Persistência
 
-**RemoteMediator Pattern:**
-1. Primeira carga: Busca por todos os pokémons da API
-2. Insere no Room Database
-5. Dados sempre disponíveis mesmo offline
+**RemoteMediator Pattern (Room + Paging 3):**
+1. Primeira carga: Busca por pokémons na API REST
+2. Armazena no Room Database (`pokemon_table` e `remote_keys_table`)
+3. Garante consulta fluida e suporte a uso offline
 
-**Tabelas:**
-- `pokemon_table` - Armazena pokémons com stats e tipos
-- `remote_keys_table` - Controla paginação (prev_key, next_key)
-- `pokemon_specie_table` - Espécie e evoluções
-- `pokemon_evolution_table` - Cadeia evolutiva
+**Tabelas Room:**
+- `pokemon_table` - Armazena pokémons, stats, alturas, pesos e tipos
+- `remote_keys_table` - Gerencia chaves de paginação (prevKey, nextKey)
+- `pokemon_specie_table` - Dados da espécie e evoluções
+- `pokemon_evolution_table` - Estrutura da cadeia evolutiva
+- `favorite_table` - Registro de Pokémons salvos como favoritos
 
 ---
 
 ## 🧪 Testes
 
-A aplicação inclui testes em múltiplas camadas:
+A aplicação possui testes unitários e de integração abrangentes:
 
-### Testes Unitários
+### Executar Testes Unitários
 ```bash
 ./gradlew test
 ```
 
-### Testes de Integração
+### Executar Testes de Instrumentação (UI/Android)
 ```bash
 ./gradlew connectedAndroidTest
 ```
 
-### Cobertura de Testes
-- ✅ Repository pattern
-- ✅ Use cases
-- ✅ ViewModel
-- ✅ Mappers
-- ✅ Remote Mediator
-- ✅ Database operations
+### Escopo de Testes
+- ✅ Repository Pattern & Data Sources
+- ✅ Use Cases de negócio
+- ✅ ViewModels e validações de StateFlow
+- ✅ Mappers e conversores de dados
+- ✅ RemoteMediator e comportamento de paginação
+- ✅ Componentes visuais em Compose (com tags de teste `testTag`)
 
 ---
 
 ## 🎨 Paleta de Cores por Tipo
 
-Cada pokémon é colorido de acordo com seu tipo:
-
-| Tipo | Cor |
-|---|---|
-| Normal | #A8A878 |
-| Fogo | #F08030 |
-| Água | #6890F0 |
-| Elétrico | #F8D030 |
-| Grama | #78C850 |
-| Gelo | #98D8D8 |
-| Luta | #C03028 |
-| Veneno | #A040A0 |
-| Terra | #E0C068 |
-| Voador | #A890F0 |
-| Psíquico | #F85888 |
-| Inseto | #A8B820 |
-| Rocha | #B8A038 |
-| Fantasma | #705898 |
-| Dragão | #7038F8 |
-| Sombrio | #705848 |
-| Metálico | #B8B8D0 |
-| Fada | #EE99AC |
+| Tipo | Cor Hex | Tipo | Cor Hex |
+|---|---|---|---|
+| Normal | `#A8A878` | Terra | `#E0C068` |
+| Fogo | `#F08030` | Voador | `#A890F0` |
+| Água | `#6890F0` | Psíquico | `#F85888` |
+| Elétrico | `#F8D030` | Inseto | `#A8B820` |
+| Grama | `#78C850` | Rocha | `#B8A038` |
+| Gelo | `#98D8D8` | Fantasma | `#705898` |
+| Luta | `#C03028` | Dragão | `#7038F8` |
+| Veneno | `#A040A0` | Sombrio | `#705848` |
+| Metálico | `#B8B8D0` | Fada | `#EE99AC` |
 
 ---
 
-## 📊 Performance
+## 📊 Performance & Otimizações
 
-### Otimizações Implementadas
-
-✅ **Paging 3 + RemoteMediator**
-- Carrega em lotes conforme o `pageSize` configurado (por padrão 20)
-- Cache inteligente no Room Database
-- Evita recarregar dados já obtidos
-
-✅ **Lazy Loading de Imagens**
-- Coil para carregamento otimizado
-- Cache de imagens em memória e disco
-- Placeholder durante carregamento
-
-✅ **Coroutines**
-- Operações de banco em thread separada
-- Network requests assíncronos
-- Gerenciamento eficiente de memória
-
-✅ **Database Queries**
-- Índices nas tabelas principais
-- Queries otimizadas com Room
-- Sincronização em background
-
----
-
-## 🐛 Solução de Problemas
-
-### A aplicação não carrega pokémons
-1. Verifique conexão com internet
-2. Verifique se a PokéAPI está online
-3. Limpe cache: Settings > Apps > Pokédex > Storage > Clear Cache
-
-### Busca não encontra pokémons
-- **Certifique-se de digitar o nome completo**: "pikachu" ✓, "pika" ✗
-- Ou use o ID numérico: "25"
-- Nomes são case-insensitive: "Pikachu", "PIKACHU", "pikachu" funcionam
-
-### Imagens não carregam
-1. Verifique conexão com internet
-2. Verifique se há espaço suficiente no dispositivo
-3. Limpe cache do Coil nas configurações do app
+✅ **Paging 3 + RemoteMediator**: Carregamento sob demanda em lotes de 20 pokémons com cache SQLite.  
+✅ **Lazy Loading de Imagens (Coil)**: Carregamento assíncrono com cache em memória/disco e placeholders.  
+✅ **Kotlin Coroutines & Flow**: Operações assíncronas sem bloqueio da UI main thread.  
+✅ **ML Kit On-Device**: Tradução executada localmente sem requisições adicionais a APIs externas.  
+✅ **State Preservation**: Manutenção do estado de rolagem com `rememberSaveable`.
 
 ---
 
 ## 📝 Roadmap Futuro
 
-- [ ] **Filtro por tipo** de pokémon
-- [ ] **Favoritos** - Salvar pokémons favoritos
-- [ ] **Notificações** quando novos pokémons são adicionados
-- [ ] **Comparador** de dois pokémons lado a lado
-- [ ] **Gerenciador de equipe** - Montar times de batalha
-- [ ] **Modo offline melhorado** - Download seletivo de dados
-- [ ] **Widget** para home screen
-- [ ] **Temas customizáveis** além de light/dark
+- [ ] **Comparador de Pokémons** - Comparação lado a lado de estatísticas, tipos e fraquezas de dois pokémons
+- [ ] **Gerenciador de Equipe (Team Builder)** - Montagem e salvamento de times de até 6 pokémons para batalha
+- [ ] **Widget para Home Screen** - Widget interativo em Jetpack Glance exibindo o Pokémon do dia ou favoritos
+- [ ] **Gritos do Pokémon (Pokémon Cries)** - Player de áudio integrado com Jetpack Media3/ExoPlayer para tocar os sons dos Pokémons
+- [ ] **Visualização Shiny** - Botão toggle para alternar entre artes originais e versões Shiny
+- [ ] **Leitor por Voz (Pokédex Falante)** - Leitura audível das descrições via `TextToSpeech` nativo do Android
+- [ ] **Gráfico Radar de Stats** - Exibição de atributos em gráfico de radar/teia desenhado em Compose Canvas
 
 ---
 
 ## 👨‍💻 Autor
-
 
 - GitHub: [@RobertaMaria](https://github.com/RobertaMaria)
 - LinkedIn: [Roberta-Ramos](https://www.linkedin.com/in/roberta-ramos-14b0a6199/)
