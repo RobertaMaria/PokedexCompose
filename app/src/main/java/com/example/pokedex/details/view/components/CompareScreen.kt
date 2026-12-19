@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pokedex.common.components.PokemonType
@@ -197,7 +198,7 @@ private fun CompareHeaderCard(
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             // Pokemon 1 Column
             PokemonHeaderColumn(
@@ -207,12 +208,13 @@ private fun CompareHeaderCard(
                 modifier = Modifier.weight(1f)
             )
 
-            // VS Badge in Center
+            // VS Badge in Center (alinhado verticalmente com o centro da foto de 100dp)
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 4.dp)
+                    .padding(top = 28.dp)
                     .size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -270,6 +272,8 @@ private fun PokemonHeaderColumn(
             text = pokemon.name,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
 
@@ -318,7 +322,10 @@ private fun PokemonHeaderColumn(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             pokemon.colours.forEach { type ->
                 PokemonType(typeColoursEnum = type)
             }
