@@ -138,6 +138,7 @@ graph TD
 ### 3️⃣ Detalhes do Pokémon
 Ao abrir os detalhes de um pokémon, você visualiza:
 - 🖼️ **Arte Oficial**: Imagem de alta qualidade via Coil com cache inteligente
+- ✨ **Visualização Shiny**: Alternância dinâmica entre a arte oficial tradicional e a versão Shiny através do botão *Shiny ✨*
 - 📊 **Stats Atributos**: HP, Ataque, Defesa, Sp. Atk, Sp. Def e Velocidade com barras de progresso coloridas
 - 🏷️ **Tipos**: Tags visuais coloridas de acordo com o elemento
 - 🎯 **Habilidades**: Habilidades especiais do pokémon
@@ -216,7 +217,7 @@ A aplicação consome a **PokéAPI v2** (https://pokeapi.co/)
 3. Garante consulta fluida e suporte a uso offline
 
 **Tabelas Room:**
-- `pokemon_table` - Armazena pokémons, stats, alturas, pesos e tipos
+- `pokemon_table` - Armazena pokémons, imagens (artes oficial normal e shiny), stats, alturas, pesos e tipos
 - `remote_keys_table` - Gerencia chaves de paginação (prevKey, nextKey)
 - `pokemon_specie_table` - Dados da espécie e evoluções
 - `pokemon_evolution_table` - Estrutura da cadeia evolutiva
@@ -280,7 +281,6 @@ A aplicação possui testes unitários e de integração abrangentes:
 - [ ] **Gerenciador de Equipe (Team Builder)** - Montagem e salvamento de times de até 6 pokémons para batalha
 - [ ] **Widget para Home Screen** - Widget interativo em Jetpack Glance exibindo o Pokémon do dia ou favoritos
 - [ ] **Gritos do Pokémon (Pokémon Cries)** - Player de áudio integrado com Jetpack Media3/ExoPlayer para tocar os sons dos Pokémons
-- [ ] **Visualização Shiny** - Botão toggle para alternar entre artes originais e versões Shiny
 - [ ] **Leitor por Voz (Pokédex Falante)** - Leitura audível das descrições via `TextToSpeech` nativo do Android
 - [ ] **Gráfico Radar de Stats** - Exibição de atributos em gráfico de radar/teia desenhado em Compose Canvas
 

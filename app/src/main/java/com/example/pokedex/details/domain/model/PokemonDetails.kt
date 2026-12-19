@@ -5,6 +5,7 @@ data class PokemonDetails(
     var description: String,
     var name: String,
     var image: String,
+    var imageShiny: String = "",
     val type: List<String>,
     val stats: List<PokemonStats>,
     val evolutions: List<Evolutions>,

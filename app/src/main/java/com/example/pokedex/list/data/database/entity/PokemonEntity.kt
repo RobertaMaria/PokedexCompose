@@ -13,6 +13,7 @@ data class PokemonEntity(
     @PrimaryKey val id: Int = 0,
     @ColumnInfo(name = "name") var name: String,
     @ColumnInfo(name = "image") var image: String,
+    @ColumnInfo(name = "image_shiny") var imageShiny: String = "",
     @ColumnInfo(name = "height") var height: Int,
     @ColumnInfo(name = "weight") var weight: Int,
     @ColumnInfo(name = "type") var type: List<String>,

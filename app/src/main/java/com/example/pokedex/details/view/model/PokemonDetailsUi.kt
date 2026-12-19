@@ -9,6 +9,8 @@ data class PokemonDetailsUi(
     var name: String = String(),
     var colours: List<TypeColoursEnum> = listOf(),
     var image: String = String(),
+    var imageShiny: String = String(),
+    var isShowingShiny: Boolean = false,
     val stats: List<PokemonStats> = listOf(),
     val evolutions: List<Evolutions> = listOf(),
     val isLoaded: Boolean = false,

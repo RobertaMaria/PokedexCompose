@@ -50,6 +50,9 @@ class PokemonDetailsActivity : ComponentActivity() {
                     },
                     onToggleFavorite = {
                         viewModel.toggleFavorite()
+                    },
+                    onToggleShiny = {
+                        viewModel.toggleShinyView()
                     }
                 )
             }

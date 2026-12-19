@@ -22,7 +22,8 @@ data class OtherResponse(
 )
 
 data class OfficialArtwork(
-    @SerializedName("front_default") val imageDefault: String
+    @SerializedName("front_default") val imageDefault: String,
+    @SerializedName("front_shiny") val imageShiny: String? = null
 )
 
 data class PokemonTypesResponse(

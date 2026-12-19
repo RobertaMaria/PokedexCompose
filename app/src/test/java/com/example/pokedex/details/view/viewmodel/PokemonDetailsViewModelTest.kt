@@ -158,4 +158,26 @@ class PokemonDetailsViewModelTest {
             expectNoEvents()
         }
     }
+
+    @Test
+    fun `toggleShinyView SHOULD toggle isShowingShiny in Success uiState`() = runTest {
+        // Given
+        coEvery { getPokemonDetailsUseCase(fakePokemonId) } returns flowOf(fakePokemonDetailsDomain)
+        every { pokemonDetailsFactory(fakePokemonDetailsDomain) } returns fakePokemonDetailsUi
+
+        viewModel = PokemonDetailsViewModel(fakePokemonId, getPokemonDetailsUseCase, pokemonDetailsFactory, favoriteDao)
+
+        viewModel.uiState.test {
+            awaitItem() // Loading
+            val successState = awaitItem() as PokemonDetailsUiState.Success
+            assertEquals(false, successState.pokemonDetailsUi.isShowingShiny)
+
+            // When
+            viewModel.toggleShinyView()
+
+            val updatedState = awaitItem() as PokemonDetailsUiState.Success
+            assertEquals(true, updatedState.pokemonDetailsUi.isShowingShiny)
+            expectNoEvents()
+        }
+    }
 }

@@ -22,10 +22,13 @@ private const val LANGUAGE_ENGLISH = "en"
 class PokemonDetailsMapper {
 
     fun mapDetailsResponseToPokemonEntity(response: PokemonDetailsResponse): PokemonEntity {
+        val shinyImage = response.image.other.officialImage.imageShiny
+            ?: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${response.id}.png"
         return PokemonEntity(
             id = response.id,
             name = response.name,
             image = response.image.other.officialImage.imageDefault,
+            imageShiny = shinyImage,
             height = response.height,
             weight = response.weight,
             type = response.types.map { it.type.typeName },
@@ -77,11 +80,17 @@ class PokemonDetailsMapper {
         pokemonEntity: PokemonEntity,
         evolutionEntity: PokemonEvolutionEntity
     ): PokemonDetails {
+        val shinyImage = if (pokemonEntity.imageShiny.isNotBlank()) {
+            pokemonEntity.imageShiny
+        } else {
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pokemonEntity.id}.png"
+        }
         return PokemonDetails(
             id = specieEntity.id,
             description = specieEntity.description,
             name = pokemonEntity.name,
             image = pokemonEntity.image,
+            imageShiny = shinyImage,
             type = pokemonEntity.type,
             stats = pokemonEntity.stats.map {
                 PokemonStats(baseStat = it.baseStat, stat = Stat(it.stat.name))

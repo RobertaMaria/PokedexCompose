@@ -73,6 +73,16 @@ class PokemonDetailsViewModel(
         }
     }
 
+    fun toggleShinyView() {
+        val currentState = _uiState.value
+        if (currentState is PokemonDetailsUiState.Success) {
+            val updatedDetailsUi = currentState.pokemonDetailsUi.copy(
+                isShowingShiny = !currentState.pokemonDetailsUi.isShowingShiny
+            )
+            _uiState.value = PokemonDetailsUiState.Success(updatedDetailsUi)
+        }
+    }
+
     fun onEvolutionClicked(evolutionId: Int) {
         if (id == evolutionId) return
         id = evolutionId

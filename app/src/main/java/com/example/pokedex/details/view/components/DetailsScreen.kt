@@ -39,7 +39,8 @@ import kotlinx.coroutines.launch
 fun DetailsScreen(
     pokemonDetailsUi: PokemonDetailsUi,
     onClickEvolution: (id: Int) -> Unit = {},
-    onToggleFavorite: () -> Unit = {}
+    onToggleFavorite: () -> Unit = {},
+    onToggleShiny: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
@@ -100,7 +101,8 @@ fun DetailsScreen(
                     Box(modifier = Modifier.graphicsLayer { alpha = contentAlpha }) {
                         PokemonDetails(
                             pokemonDetailsUi = pokemonDetailsUi,
-                            onToggleFavorite = onToggleFavorite
+                            onToggleFavorite = onToggleFavorite,
+                            onToggleShiny = onToggleShiny
                         )
                     }
                 }

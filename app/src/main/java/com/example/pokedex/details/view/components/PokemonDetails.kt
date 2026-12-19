@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.pokedex.details.view.model.PokemonDetailsUi
@@ -25,8 +28,15 @@ import com.example.pokedex.details.view.model.PokemonDetailsUi
 @Composable
 fun PokemonDetails(
     pokemonDetailsUi: PokemonDetailsUi,
-    onToggleFavorite: () -> Unit = {}
+    onToggleFavorite: () -> Unit = {},
+    onToggleShiny: () -> Unit = {}
 ) {
+    val currentImage = if (pokemonDetailsUi.isShowingShiny && pokemonDetailsUi.imageShiny.isNotBlank()) {
+        pokemonDetailsUi.imageShiny
+    } else {
+        pokemonDetailsUi.image
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -38,13 +48,32 @@ fun PokemonDetails(
             name = pokemonDetailsUi.name,
             id = pokemonDetailsUi.id
         )
-        PokemonDetailsImage(pokemonDetailsUi.image)
+        PokemonDetailsImage(currentImage)
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
         ) {
+            FilterChip(
+                selected = pokemonDetailsUi.isShowingShiny,
+                onClick = onToggleShiny,
+                label = {
+                    Text(
+                        text = if (pokemonDetailsUi.isShowingShiny) "Shiny ✨" else "Normal",
+                        fontWeight = if (pokemonDetailsUi.isShowingShiny) FontWeight.Bold else FontWeight.Normal
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = "Alternar para Shiny",
+                        tint = if (pokemonDetailsUi.isShowingShiny) Color(0xFFFFD700) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                modifier = Modifier.align(Alignment.CenterStart)
+            )
+
             SmallFloatingActionButton(
                 onClick = onToggleFavorite,
                 modifier = Modifier.align(Alignment.CenterEnd),

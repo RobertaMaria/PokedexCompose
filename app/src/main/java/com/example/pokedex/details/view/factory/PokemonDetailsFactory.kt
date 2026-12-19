@@ -22,6 +22,7 @@ class PokemonDetailsFactory(private val context: Context) {
                 id = id,
                 name = name.titleCase,
                 image = image,
+                imageShiny = imageShiny,
                 description = description.cleanDescription(),
                 stats = stats.map {
                     PokemonStats(it.baseStat, Stat(it.stat.name))
