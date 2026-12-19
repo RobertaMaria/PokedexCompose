@@ -51,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +66,7 @@ import com.example.pokedex.details.view.model.PokemonDetailsUi
 import com.example.pokedex.details.view.model.PokemonStats
 import com.example.pokedex.details.view.viewmodel.CompareUiState
 import com.example.pokedex.list.view.components.LoadingAnimation
+import com.example.pokedex.utils.duplicateIfSingle
 
 private const val MAX_STAT_VALUE = 255f
 
@@ -208,9 +211,6 @@ private fun CompareHeaderCard(
     onPokemon1Changed: (Int) -> Unit,
     onPokemon2Changed: (Int) -> Unit
 ) {
-    val color1 = pokemon1.colours.firstOrNull()?.getColor() ?: MaterialTheme.colorScheme.primary
-    val color2 = pokemon2.colours.firstOrNull()?.getColor() ?: MaterialTheme.colorScheme.primary
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -227,7 +227,6 @@ private fun CompareHeaderCard(
             // Pokemon 1 Column
             PokemonHeaderColumn(
                 pokemon = pokemon1,
-                accentColor = color1,
                 onIdSubmit = onPokemon1Changed,
                 modifier = Modifier.weight(1f)
             )
@@ -254,7 +253,6 @@ private fun CompareHeaderCard(
             // Pokemon 2 Column
             PokemonHeaderColumn(
                 pokemon = pokemon2,
-                accentColor = color2,
                 onIdSubmit = onPokemon2Changed,
                 modifier = Modifier.weight(1f)
             )
@@ -265,12 +263,19 @@ private fun CompareHeaderCard(
 @Composable
 private fun PokemonHeaderColumn(
     pokemon: PokemonDetailsUi,
-    accentColor: Color,
     onIdSubmit: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var isEditing by remember { mutableStateOf(false) }
     var inputIdText by remember(pokemon.id) { mutableStateOf(pokemon.id.toString()) }
+
+    val typeColors = pokemon.colours.map { it.getColor() }.ifEmpty {
+        listOf(MaterialTheme.colorScheme.primary)
+    }
+    val gradientColors = typeColors.duplicateIfSingle()
+    val borderBrush = Brush.linearGradient(colors = gradientColors)
+    val bgBrush = Brush.linearGradient(colors = gradientColors.map { it.copy(alpha = 0.2f) })
+    val textBrush = Brush.linearGradient(colors = gradientColors)
 
     Column(
         modifier = modifier,
@@ -281,8 +286,8 @@ private fun PokemonHeaderColumn(
                 modifier = Modifier
                     .size(100.dp)
                     .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.2f))
-                    .border(2.dp, accentColor, CircleShape)
+                    .background(brush = bgBrush, shape = CircleShape)
+                    .border(width = 3.dp, brush = borderBrush, shape = CircleShape)
             )
             PokemonDetailsImage(
                 imageUrl = if (pokemon.isShowingShiny && pokemon.imageShiny.isNotBlank()) pokemon.imageShiny else pokemon.image,
@@ -298,6 +303,7 @@ private fun PokemonHeaderColumn(
             fontSize = 18.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            style = TextStyle(brush = textBrush),
             textAlign = TextAlign.Center
         )
 
@@ -309,13 +315,14 @@ private fun PokemonHeaderColumn(
             Text(
                 text = "#${pokemon.id.toString().padStart(3, '0')}",
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.SemiBold,
+                style = TextStyle(brush = textBrush)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Default.Edit,
                 contentDescription = "Trocar ID",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = typeColors.firstOrNull() ?: MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )
         }
