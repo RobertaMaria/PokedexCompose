@@ -285,7 +285,7 @@ A aplicação possui testes unitários e de integração abrangentes:
 ## 📝 Roadmap Futuro
 
 - [ ] **Gerenciador de Equipe (Team Builder)** - Montagem e salvamento de times de até 6 pokémons para batalha
-- [ ] **Widget para Home Screen** - Widget interativo em Jetpack Glance exibindo o Pokémon do dia ou favoritos
+- [x] **Widget para Home Screen** - Widget interativo em Jetpack Glance com sorteador de Pokémons e atalho direto para detalhes
 - [ ] **Gritos do Pokémon (Pokémon Cries)** - Player de áudio integrado com Jetpack Media3/ExoPlayer para tocar os sons dos Pokémons
 - [ ] **Leitor por Voz (Pokédex Falante)** - Leitura audível das descrições via `TextToSpeech` nativo do Android
 - [ ] **Gráfico Radar de Stats** - Exibição de atributos em gráfico de radar/teia desenhado em Compose Canvas

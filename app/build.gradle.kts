@@ -72,6 +72,10 @@ dependencies {
     // Translation ML Kit
     implementation(libs.mlkit.translate)
 
+    // Jetpack Glance Widget
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)

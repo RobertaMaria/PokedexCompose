@@ -32,4 +32,6 @@
     <string name="pokemon_features_gender_title">Gênero:</string>
     <string name="pokemon_features_category_title">Categoria:</string>
     <string name="pokemon_features_ability_title">Habilidades:</string>
+    <string name="widget_name">Pokédex Widget</string>
+    <string name="widget_description">Exibe um Pokémon na sua Home Screen</string>
 </resources>

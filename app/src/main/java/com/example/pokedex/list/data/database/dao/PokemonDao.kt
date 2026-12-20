@@ -20,6 +20,12 @@ interface PokemonDao {
     @Query("SELECT * FROM pokemon_table WHERE id = :pokemonId")
     fun getPokemonById(pokemonId: Int): PokemonEntity?
 
+    @Query("SELECT MAX(id) FROM pokemon_table")
+    fun getMaxPokemonId(): Int?
+
+    @Query("SELECT id FROM pokemon_table")
+    fun getAllPokemonIds(): List<Int>
+
     @RawQuery(observedEntities = [PokemonEntity::class])
     fun getPokemonByDynamicTypes(query: SupportSQLiteQuery): PagingSource<Int, PokemonEntity>
 }
