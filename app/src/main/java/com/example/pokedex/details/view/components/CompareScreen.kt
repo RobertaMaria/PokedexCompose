@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -79,6 +81,7 @@ fun CompareScreen(
     onPokemon2Changed: (Int) -> Unit = {}
 ) {
     Scaffold(
+        contentWindowInsets = WindowInsets.ime,
         topBar = {
             TopAppBar(
                 title = {
@@ -371,7 +374,7 @@ private fun TypeAdvantageCard(
     p1WeakAgainst2: Boolean,
     p2WeakAgainst1: Boolean
 ) {
-    if (!p1WeakAgainst2 && !p2WeakAgainst1) return
+    val isNeutral = !p1WeakAgainst2 && !p2WeakAgainst1
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -383,24 +386,33 @@ private fun TypeAdvantageCard(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = "⚔️ Vantagem Elemental de Tipo",
+                text = if (isNeutral) "🛡️ Confronto Elemental Neutro" else "⚔️ Vantagem Elemental de Tipo",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            if (p2WeakAgainst1) {
+
+            if (isNeutral) {
                 Text(
-                    text = "• ${pokemon1.name} possui ataques Super Efetivos contra ${pokemon2.name}!",
+                    text = "• Nenhum dos dois Pokémons possui vantagem elemental de ataque super efetivo sobre o outro.",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
-            }
-            if (p1WeakAgainst2) {
-                Text(
-                    text = "• ${pokemon2.name} possui ataques Super Efetivos contra ${pokemon1.name}!",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
+            } else {
+                if (p2WeakAgainst1) {
+                    Text(
+                        text = "• ${pokemon1.name} possui ataques Super Efetivos contra ${pokemon2.name}!",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+                if (p1WeakAgainst2) {
+                    Text(
+                        text = "• ${pokemon2.name} possui ataques Super Efetivos contra ${pokemon1.name}!",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
             }
         }
     }
@@ -518,11 +530,14 @@ private fun CompareStatRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // P1 Value & Winner badge
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // P1 Value & Winner badge (Alinhado à esquerda)
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (p1Winner) Text("🏆 ", fontSize = 12.sp)
                 Text(
                     text = val1.toString(),
@@ -532,16 +547,21 @@ private fun CompareStatRow(
                 )
             }
 
-            // Stat Name Label in Center
+            // Stat Name Label (Sempre 100% no Centro da Tela)
             Text(
                 text = label,
                 fontSize = if (isTotalRow) 14.sp else 12.sp,
                 fontWeight = if (isTotalRow) FontWeight.Bold else FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
 
-            // P2 Value & Winner badge
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // P2 Value & Winner badge (Alinhado à direita)
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = val2.toString(),
                     fontWeight = if (p2Winner || isTotalRow) FontWeight.ExtraBold else FontWeight.Medium,

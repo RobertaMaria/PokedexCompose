@@ -33,7 +33,8 @@
         <activity
             android:name=".details.view.screen.CompareActivity"
             android:exported="false"
-            android:theme="@style/Theme.Pokedex">
+            android:theme="@style/Theme.Pokedex"
+            android:windowSoftInputMode="adjustResize">
         </activity>
     </application>
 
