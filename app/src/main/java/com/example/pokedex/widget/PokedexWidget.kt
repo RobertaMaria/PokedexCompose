@@ -64,6 +64,12 @@ import java.util.Locale
 val POKEMON_ID_KEY = intPreferencesKey("widget_pokemon_id")
 val IS_LOADING_KEY = booleanPreferencesKey("widget_is_loading")
 
+sealed interface WidgetImageState {
+    object Loading : WidgetImageState
+    data class Success(val bitmap: Bitmap) : WidgetImageState
+    object Error : WidgetImageState
+}
+
 class PokedexWidget : GlanceAppWidget() {
 
     override val stateDefinition: GlanceStateDefinition<Preferences> = PreferencesGlanceStateDefinition
@@ -76,6 +82,7 @@ class PokedexWidget : GlanceAppWidget() {
             val isLoadingPref = prefs[IS_LOADING_KEY] ?: false
 
             val pokemonEntity by produceState<PokemonEntity?>(initialValue = null, key1 = pokemonId) {
+                value = null
                 value = withContext(Dispatchers.IO) {
                     val dao = AppDataBase.getDatabase(glanceContext).pokemonDao()
                     val local = try {
@@ -113,12 +120,20 @@ class PokedexWidget : GlanceAppWidget() {
             val imageUrl = pokemonEntity?.image?.ifEmpty { null }
                 ?: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/$pokemonId.png"
 
-            val bitmap by produceState<Bitmap?>(initialValue = null, key1 = imageUrl) {
-                value = loadBitmapFromUrl(glanceContext, imageUrl)
+            val imageState by produceState<WidgetImageState>(initialValue = WidgetImageState.Loading, key1 = imageUrl) {
+                value = WidgetImageState.Loading
+                val loadedBitmap = loadBitmapFromUrl(glanceContext, imageUrl)
+                value = if (loadedBitmap != null) {
+                    WidgetImageState.Success(loadedBitmap)
+                } else {
+                    WidgetImageState.Error
+                }
             }
 
-            LaunchedEffect(pokemonEntity, bitmap) {
-                if (pokemonEntity != null && bitmap != null && isLoadingPref) {
+            LaunchedEffect(pokemonEntity, imageState, pokemonId) {
+                val isEntityReady = pokemonEntity != null && pokemonEntity?.id == pokemonId
+                val isImageReady = imageState !is WidgetImageState.Loading
+                if (isEntityReady && isImageReady && isLoadingPref) {
                     updateAppWidgetState(glanceContext, PreferencesGlanceStateDefinition, id) { currentPrefs ->
                         currentPrefs.toMutablePreferences().apply {
                             this[IS_LOADING_KEY] = false
@@ -128,7 +143,7 @@ class PokedexWidget : GlanceAppWidget() {
                 }
             }
 
-            val isLoading = isLoadingPref || pokemonEntity == null || bitmap == null
+            val isLoading = isLoadingPref || pokemonEntity == null || pokemonEntity?.id != pokemonId || imageState is WidgetImageState.Loading
 
             val displayName = if (isLoading) {
                 "⏳ Sorteando.."
@@ -209,9 +224,10 @@ class PokedexWidget : GlanceAppWidget() {
                                 .cornerRadius(12.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (!isLoading && bitmap != null) {
+                            if (!isLoading && imageState is WidgetImageState.Success) {
+                                val bitmap = (imageState as WidgetImageState.Success).bitmap
                                 Image(
-                                    provider = ImageProvider(bitmap!!),
+                                    provider = ImageProvider(bitmap),
                                     contentDescription = displayName,
                                     modifier = GlanceModifier.size(64.dp)
                                 )
