@@ -162,10 +162,11 @@ Ao abrir os detalhes de um pokémon, você visualiza:
 - **Preservação de Estado da UI**: Uso de `rememberSaveableStateHolder` para manter a posição exata de rolagem da lista (`LazyListState`) e a aba ativa ao navegar
 
 ### 7️⃣ Comparador de Pokémons (Lado a Lado)
-- 📊 **Confronto de Atributos**: Comparativo direto de HP, Ataque, Defesa, Sp. Atk, Sp. Def e Velocidade com barras visuais e destaque para o vencedor (🏆)
+- 📊 **Confronto de Atributos Animado**: Comparativo direto de HP, Ataque, Defesa, Sp. Atk, Sp. Def e Velocidade com barras de progresso animadas (`Animatable` em 800ms) e troféu 🏆 indicando o vencedor de cada stat
 - 📈 **Total Base Stats**: Comparação da soma total de poder de combate
-- ⚔️ **Vantagem Elemental de Tipo**: Análise automatizada de fraquezas e ataques super efetivos entre os dois Pokémons
-- ✏️ **Seleção Dinâmica**: Possibilidade de alterar o ID de qualquer um dos dois Pokémons diretamente na tela para comparar qualquer combinação desejada
+- ⚔️ **Vantagem Elemental de Tipo**: Análise automatizada de fraquezas e ataques super efetivos entre os dois Pokémons (com card dedicado para vantagens ou confronto neutro)
+- 🎨 **Design com Gradientes de Tipo**: Molduras circulares, fundos e textos de nome e ID renderizados com gradientes coloridos (`Brush.linearGradient`) dos tipos do Pokémon
+- ✏️ **Seleção Dinâmica & UX Graciosa**: Alteração do ID de qualquer um dos dois Pokémons diretamente na tela, com transição suave de carregamento (esmaecimento + overlay da Pokébola) e tratamento de erro em pop-up sem fechar o comparador
 
 ---
 

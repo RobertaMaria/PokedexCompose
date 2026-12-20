@@ -78,7 +78,8 @@ fun CompareScreen(
     uiState: CompareUiState,
     onBackClick: () -> Unit = {},
     onPokemon1Changed: (Int) -> Unit = {},
-    onPokemon2Changed: (Int) -> Unit = {}
+    onPokemon2Changed: (Int) -> Unit = {},
+    onDismissErrorDialog: () -> Unit = {}
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets.ime,
@@ -124,16 +125,7 @@ fun CompareScreen(
                 }
 
                 is CompareUiState.Error -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Erro ao carregar os Pokémons para comparação.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+                    ErrorDialog(onDismiss = onBackClick)
                 }
 
                 is CompareUiState.Success -> {
@@ -142,6 +134,10 @@ fun CompareScreen(
                         onPokemon1Changed = onPokemon1Changed,
                         onPokemon2Changed = onPokemon2Changed
                     )
+
+                    if (uiState.showErrorDialog) {
+                        ErrorDialog(onDismiss = onDismissErrorDialog)
+                    }
                 }
             }
         }

@@ -48,7 +48,8 @@ class CompareActivity : ComponentActivity() {
             uiState = uiState,
             onBackClick = { finish() },
             onPokemon1Changed = { id -> viewModel.onPokemon1Changed(id) },
-            onPokemon2Changed = { id -> viewModel.onPokemon2Changed(id) }
+            onPokemon2Changed = { id -> viewModel.onPokemon2Changed(id) },
+            onDismissErrorDialog = { viewModel.dismissErrorDialog() }
         )
     }
 

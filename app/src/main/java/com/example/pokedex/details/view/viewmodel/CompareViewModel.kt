@@ -24,18 +24,32 @@ class CompareViewModel(
     }
 
     fun loadComparison(newId1: Int = id1, newId2: Int = id2) {
+        val lastValidId1 = id1
+        val lastValidId2 = id2
+
         id1 = newId1
         id2 = newId2
-        if (_uiState.value !is CompareUiState.Success) {
-            _uiState.value = CompareUiState.Loading
+
+        val previousSuccess = _uiState.value as? CompareUiState.Success
+        if (previousSuccess != null) {
+            _uiState.value = previousSuccess.copy(isReloading = true, showErrorDialog = false)
         } else {
-            val currentSuccess = _uiState.value as CompareUiState.Success
-            _uiState.value = currentSuccess.copy(isReloading = true)
+            _uiState.value = CompareUiState.Loading
         }
+
         viewModelScope.launch {
             compareUseCase(id1, id2)
                 .catch {
-                    _uiState.value = CompareUiState.Error
+                    if (previousSuccess != null) {
+                        id1 = lastValidId1
+                        id2 = lastValidId2
+                        _uiState.value = previousSuccess.copy(
+                            isReloading = false,
+                            showErrorDialog = true
+                        )
+                    } else {
+                        _uiState.value = CompareUiState.Error
+                    }
                 }
                 .collect { result ->
                     val ui1 = factory(result.pokemon1)
@@ -47,9 +61,17 @@ class CompareViewModel(
                         totalStats2 = result.totalStats2,
                         pokemon1WeakAgainst2 = result.pokemon1WeakAgainst2,
                         pokemon2WeakAgainst1 = result.pokemon2WeakAgainst1,
-                        isReloading = false
+                        isReloading = false,
+                        showErrorDialog = false
                     )
                 }
+        }
+    }
+
+    fun dismissErrorDialog() {
+        val currentState = _uiState.value
+        if (currentState is CompareUiState.Success) {
+            _uiState.value = currentState.copy(showErrorDialog = false)
         }
     }
 
