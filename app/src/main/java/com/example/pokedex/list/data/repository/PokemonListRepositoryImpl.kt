@@ -164,7 +164,7 @@ class PokemonListRepositoryImpl(
 
     private suspend fun savePokemonResponseToLocal(pokemon: com.example.pokedex.list.data.api.model.PokemonDetailsResponse) {
         val existingPokemon = localDataSource.getPokemonById(pokemon.id)
-        if (existingPokemon == null) {
+        if (existingPokemon == null || existingPokemon.stats.isEmpty()) {
             val pokemonEntity = PokemonEntity(
                 id = pokemon.id,
                 name = pokemon.name,

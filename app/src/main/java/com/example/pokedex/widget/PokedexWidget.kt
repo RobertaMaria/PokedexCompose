@@ -105,7 +105,12 @@ class PokedexWidget : GlanceAppWidget() {
                                 height = response.height,
                                 weight = response.weight,
                                 type = response.types.map { it.type.typeName },
-                                stats = emptyList(),
+                                stats = response.stats.map {
+                                    com.example.pokedex.list.data.database.entity.PokemonStats(
+                                        baseStat = it.baseStat,
+                                        stat = com.example.pokedex.list.data.database.entity.Stat(it.stat.statName)
+                                    )
+                                },
                                 abilities = response.abilities.map { it.ability.abilityName }
                             )
                             dao.insertAll(listOf(entity))
