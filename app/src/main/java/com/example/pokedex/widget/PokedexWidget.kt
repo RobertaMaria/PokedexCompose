@@ -197,8 +197,7 @@ class PokedexWidget : GlanceAppWidget() {
                         .fillMaxSize()
                         .background(Color(0xFF1E1E2C))
                         .cornerRadius(16.dp)
-                        .padding(12.dp)
-                        .clickable(actionStartActivity(openDetailsIntent)),
+                        .padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Header Bar
