@@ -64,6 +64,12 @@ import java.util.Locale
 val POKEMON_ID_KEY = intPreferencesKey("widget_pokemon_id")
 val IS_LOADING_KEY = booleanPreferencesKey("widget_is_loading")
 
+sealed interface WidgetEntityState {
+    object Loading : WidgetEntityState
+    data class Success(val entity: PokemonEntity) : WidgetEntityState
+    object Error : WidgetEntityState
+}
+
 sealed interface WidgetImageState {
     object Loading : WidgetImageState
     data class Success(val bitmap: Bitmap) : WidgetImageState
@@ -81,8 +87,8 @@ class PokedexWidget : GlanceAppWidget() {
             val pokemonId = prefs[POKEMON_ID_KEY] ?: 25
             val isLoadingPref = prefs[IS_LOADING_KEY] ?: false
 
-            val pokemonEntity by produceState<PokemonEntity?>(initialValue = null, key1 = pokemonId) {
-                value = null
+            val entityState by produceState<WidgetEntityState>(initialValue = WidgetEntityState.Loading, key1 = pokemonId) {
+                value = WidgetEntityState.Loading
                 value = withContext(Dispatchers.IO) {
                     val dao = AppDataBase.getDatabase(glanceContext).pokemonDao()
                     val local = try {
@@ -92,7 +98,7 @@ class PokedexWidget : GlanceAppWidget() {
                     }
 
                     if (local != null) {
-                        local
+                        WidgetEntityState.Success(local)
                     } else {
                         try {
                             val service = RetrofitConfig.instance.create(PokemonListService::class.java)
@@ -114,31 +120,37 @@ class PokedexWidget : GlanceAppWidget() {
                                 abilities = response.abilities.map { it.ability.abilityName }
                             )
                             dao.insertAll(listOf(entity))
-                            entity
+                            WidgetEntityState.Success(entity)
                         } catch (_: Exception) {
-                            null
+                            WidgetEntityState.Error
                         }
                     }
                 }
             }
 
+            val pokemonEntity = (entityState as? WidgetEntityState.Success)?.entity
+
             val imageUrl = pokemonEntity?.image?.ifEmpty { null }
                 ?: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/$pokemonId.png"
 
             val imageState by produceState<WidgetImageState>(initialValue = WidgetImageState.Loading, key1 = imageUrl) {
-                value = WidgetImageState.Loading
-                val loadedBitmap = loadBitmapFromUrl(glanceContext, imageUrl)
-                value = if (loadedBitmap != null) {
-                    WidgetImageState.Success(loadedBitmap)
+                if (entityState is WidgetEntityState.Error) {
+                    value = WidgetImageState.Error
                 } else {
-                    WidgetImageState.Error
+                    value = WidgetImageState.Loading
+                    val loadedBitmap = loadBitmapFromUrl(glanceContext, imageUrl)
+                    value = if (loadedBitmap != null) {
+                        WidgetImageState.Success(loadedBitmap)
+                    } else {
+                        WidgetImageState.Error
+                    }
                 }
             }
 
-            LaunchedEffect(pokemonEntity, imageState, pokemonId) {
-                val isEntityReady = pokemonEntity != null && pokemonEntity?.id == pokemonId
-                val isImageReady = imageState !is WidgetImageState.Loading
-                if (isEntityReady && isImageReady && isLoadingPref) {
+            LaunchedEffect(entityState, imageState, pokemonId) {
+                val isEntityFinished = entityState !is WidgetEntityState.Loading
+                val isImageFinished = imageState !is WidgetImageState.Loading
+                if (isEntityFinished && isImageFinished && isLoadingPref) {
                     updateAppWidgetState(glanceContext, PreferencesGlanceStateDefinition, id) { currentPrefs ->
                         currentPrefs.toMutablePreferences().apply {
                             this[IS_LOADING_KEY] = false
@@ -148,24 +160,30 @@ class PokedexWidget : GlanceAppWidget() {
                 }
             }
 
-            val isLoading = isLoadingPref || pokemonEntity == null || pokemonEntity?.id != pokemonId || imageState is WidgetImageState.Loading
+            val isLoading = isLoadingPref || entityState is WidgetEntityState.Loading || (entityState is WidgetEntityState.Success && imageState is WidgetImageState.Loading)
+            val isError = entityState is WidgetEntityState.Error
 
-            val displayName = if (isLoading) {
-                "⏳ Sorteando.."
-            } else {
-                val rawName = pokemonEntity?.name ?: getPopularName(pokemonId)
-                rawName.substringBefore("-").replaceFirstChar { it.titlecase(Locale.getDefault()) }
+            val displayName = when {
+                isLoading -> "⏳ Sorteando.."
+                isError -> "⚠️ Erro"
+                else -> {
+                    val rawName = pokemonEntity?.name ?: getPopularName(pokemonId)
+                    rawName.substringBefore("-").replaceFirstChar { it.titlecase(Locale.getDefault()) }
+                }
             }
 
             val formattedId = if (isLoading) "#???" else String.format(Locale.getDefault(), "#%03d", pokemonId)
-            val buttonText = if (isLoading) "⏳ Sorteando.." else "🎲 Sortear"
+            val buttonText = when {
+                isLoading -> "⏳ Sorteando.."
+                isError -> "⚠️ Repetir"
+                else -> "🎲 Sortear"
+            }
 
-            val typesList: List<String> = if (isLoading) {
-                listOf("...")
-            } else if (!pokemonEntity?.type.isNullOrEmpty()) {
-                pokemonEntity!!.type
-            } else {
-                getPopularTypes(pokemonId)
+            val typesList: List<String> = when {
+                isLoading -> listOf("...")
+                isError -> listOf("erro")
+                pokemonEntity?.type?.isNotEmpty() == true -> pokemonEntity.type
+                else -> getPopularTypes(pokemonId)
             }
 
             val openDetailsIntent = Intent(glanceContext, PokemonDetailsActivity::class.java).apply {
