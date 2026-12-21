@@ -23,7 +23,7 @@ import com.example.pokedex.details.data.database.entity.PokemonSpecieEntity
         PokemonEvolutionEntity::class,
         FavoriteEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {

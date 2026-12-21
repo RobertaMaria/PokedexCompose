@@ -38,7 +38,9 @@ class PokemonDetailsMapper {
                     stat = EntityStat(it.stat.statName)
                 )
             },
-            abilities = response.abilities.map { it.ability.abilityName }
+            abilities = response.abilities.map { it.ability.abilityName },
+            criesUrl = response.cries?.latest
+                ?: "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${response.id}.ogg"
         )
     }
 
@@ -85,6 +87,11 @@ class PokemonDetailsMapper {
         } else {
             "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pokemonEntity.id}.png"
         }
+        val criesUrl = if (pokemonEntity.criesUrl.isNotBlank()) {
+            pokemonEntity.criesUrl
+        } else {
+            "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokemonEntity.id}.ogg"
+        }
         return PokemonDetails(
             id = specieEntity.id,
             description = specieEntity.description,
@@ -106,7 +113,8 @@ class PokemonDetailsMapper {
                 gender = specieEntity.gender,
                 category = specieEntity.category,
                 ability = pokemonEntity.abilities
-            )
+            ),
+            criesUrl = criesUrl
         )
     }
 

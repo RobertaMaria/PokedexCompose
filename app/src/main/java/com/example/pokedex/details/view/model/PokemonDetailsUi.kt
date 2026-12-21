@@ -17,7 +17,8 @@ data class PokemonDetailsUi(
     val isFavorite: Boolean = false,
     val doubleDamage: List<TypeColoursEnum> = listOf(),
     val noDamage: List<TypeColoursEnum> = listOf(),
-    val featuresUi: FeaturesUi
+    val featuresUi: FeaturesUi,
+    val criesUrl: String = ""
 )
 
 data class PokemonStats(

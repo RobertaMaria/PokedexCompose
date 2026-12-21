@@ -4,9 +4,10 @@ Uma aplicação Android moderna e elegante para explorar informações sobre Pok
 
 <div style="text-align: center;">
 
-![Kotlin](https://img.shields.io/badge/Kotlin-1.9+-purple?style=flat-square&logo=kotlin)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-purple?style=flat-square&logo=kotlin)
 ![Android](https://img.shields.io/badge/Android-API%2024+-green?style=flat-square&logo=android)
 ![Compose](https://img.shields.io/badge/Compose-Material%203-blue?style=flat-square&logo=android)
+![Glance](https://img.shields.io/badge/Glance-1.2.0-orange?style=flat-square&logo=android)
 ![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-yellow?style=flat-square)
 
 </div>
@@ -19,6 +20,9 @@ Pokédex Compose é uma aplicação que permite aos usuários:
 - 🔍 **Listar Pokémons** com paginação inteligente e cache local
 - 🎯 **Buscar Pokémons** por ID ou nome completo e **filtrar por múltiplos tipos**
 - 📊 **Visualizar detalhes completos**: stats, habilidades, fraquezas/resistências e cadeia evolutiva interativa
+- ⚔️ **Comparar Pokémons lado a lado**: análise de atributos, vantagens de tipo e vencedor por estatística
+- 🎲 **Widget na Tela Inicial (Jetpack Glance)**: sorteador de Pokémons interativo com layout responsivo e atalho para detalhes
+- 🔊 **Gritos dos Pokémons**: Player de áudio integrado para escutar o som oficial de cada Pokémon
 - 🤖 **Tradução automática offline** das descrições utilizando Google ML Kit
 - ❤️ **Gerenciar favoritos** salvos localmente
 - 💾 **Cache local inteligente** de dados para uso offline
@@ -30,9 +34,10 @@ A aplicação segue as melhores práticas de arquitetura Android moderna, padrõ
 ## 🛠️ Tech Stack
 
 ### Core & Framework
-- **Kotlin** - Linguagem principal
+- **Kotlin** - Linguagem principal (2.0+)
 - **Android 24+** - API mínima suportada
 - **Compose** - Interface declarativa com Material Design 3
+- **Jetpack Glance (1.2.0)** - AppWidgets reativos para a tela inicial do Android
 - **Java 11** - Compilação com target moderno
 
 ### Arquitetura & Padrões
@@ -87,10 +92,14 @@ PokedexCompose/
 │   │   │   │   │   ├── domain/      # Domain Layer (Use Cases, Repositories)
 │   │   │   │   │   └── view/        # Presentation Layer (UI Compose, ViewModels)
 │   │   │   │   │
-│   │   │   │   ├── details/         # Feature: Detalhes do Pokémon
+│   │   │   │   ├── details/         # Feature: Detalhes do Pokémon e Comparador
 │   │   │   │   │   ├── data/        # Data Layer & Translator (ML Kit)
 │   │   │   │   │   ├── domain/      # Domain Layer
-│   │   │   │   │   └── view/        # Presentation Layer
+│   │   │   │   │   └── view/        # Presentation Layer & Comparador Lado a Lado
+│   │   │   │   │
+│   │   │   │   ├── widget/          # Feature: AppWidget para Tela Inicial (Jetpack Glance)
+│   │   │   │   │   ├── PokedexWidget.kt
+│   │   │   │   │   └── PokedexWidgetReceiver.kt
 │   │   │   │   │
 │   │   │   │   ├── ui/              # Temas e cores globais
 │   │   │   │   └── utils/           # Funções utilitárias e extensões
@@ -119,6 +128,8 @@ graph TD
     RemoteMediator -->|Cache Local| Room[Room Database / SQLite]
     RemoteMediator -->|Requisições HTTP| Retrofit[Retrofit / PokéAPI v2]
     DetailsData[Details Data Layer] -->|Tradução On-Device| MLKit[Google ML Kit Translate]
+    Widget[Jetpack Glance Widget] -->|Consulta & Salva| Room
+    Widget -->|Fallback On-Demand| Retrofit
 ```
 
 ---
@@ -166,7 +177,20 @@ Ao abrir os detalhes de um pokémon, você visualiza:
 - 📈 **Total Base Stats**: Comparação da soma total de poder de combate
 - ⚔️ **Vantagem Elemental de Tipo**: Análise automatizada de fraquezas e ataques super efetivos entre os dois Pokémons (com card dedicado para vantagens ou confronto neutro)
 - 🎨 **Design com Gradientes de Tipo**: Molduras circulares, fundos e textos de nome e ID renderizados com gradientes coloridos (`Brush.linearGradient`) dos tipos do Pokémon
-- ✏️ **Seleção Dinâmica & UX Graciosa**: Alteração do ID de qualquer um dos dois Pokémons diretamente na tela, com transição suave de carregamento (esmaecimento + overlay da Pokébola) e tratamento de erro em pop-up sem fechar o comparador
+- ✏️ **Seleção Dinâmica & UX Graciosa**: Alteração do ID de qualquer um dos dois Pokémons diretamente na tela, com transição suave de carregamento e tratamento de erro em pop-up sem fechar o comparador
+
+### 8️⃣ Widget para Tela Inicial (Jetpack Glance)
+- 🎲 **Sorteio Interativo de Pokémons**: Botão *"🎲 Sortear"* para sorteio aleatório de Pokémons diretamente na tela inicial do celular
+- 📐 **Layout Responsivo Dinâmico (`SizeMode.Exact` & `LocalSize`)**: Adaptação automática e proporcional do tamanho da imagem, ícone, títulos e botões conforme o usuário redimensiona o card (tamanho padrão 3x2, com suporte fluido a 2x2, 4x3, etc.)
+- ⚡ **Sem Piscadas de Imagem**: Gerenciamento rigoroso do ciclo de vida dos estados (`WidgetEntityState` e `WidgetImageState`) garantindo que a foto antiga nunca seja exibida enquanto a nova está baixando
+- 🛡️ **Tratamento de Erros e Offline Gracioso**: Em caso de falha de conexão ou erro de rede, o widget desativa a tela de carregamento e exibe um estado seguro (*"⚠️ Erro" / "⚠️ Repetir"*)
+- 🔍 **Acesso Rápido aos Detalhes**: Clique exclusivo no botão *"🔍 Detalhes"* para abrir diretamente a tela de detalhes completa do Pokémon sorteado
+
+### 9️⃣ Gritos do Pokémon (Pokémon Cries)
+- 🔊 **Player de Áudio Nativo (`android.media.MediaPlayer`)**: Botão dedicado de som na tela de detalhes do Pokémon para tocar o grito oficial do Pokémon
+- ⚡ **Carregamento Dinâmico**: Obtenção das URLs de áudio da PokéAPI (`cries.latest`) com fallback dinâmico para os arquivos oficiais em alta qualidade
+- ✨ **Animação Visual Reativa**: Ícone de som com animação fluida de escala (`animateFloatAsState`) e destaque visual enquanto o som está em execução
+- 🛡️ **Gestão Inteligente de Ciclo de Vida**: Liberação automática do recurso de mídia (`DisposableEffect`) ao trocar de Pokémon ou sair da tela, evitando vazamento de memória ou reprodução indevida
 
 ---
 
@@ -175,7 +199,7 @@ Ao abrir os detalhes de um pokémon, você visualiza:
 ### Pré-requisitos
 - Android Studio Ladybug ou superior
 - Android SDK 24 (API Level 24) ou superior
-- Kotlin 1.9+
+- Kotlin 2.0+
 - Git
 
 ### Instalação
@@ -224,7 +248,7 @@ A aplicação consome a **PokéAPI v2** (https://pokeapi.co/)
 3. Garante consulta fluida e suporte a uso offline
 
 **Tabelas Room:**
-- `pokemon_table` - Armazena pokémons, imagens (artes oficial normal e shiny), stats, alturas, pesos e tipos
+- `pokemon_table` - Armazena pokémons, imagens (artes oficial normal e shiny), estatísticas completas, alturas, pesos e tipos
 - `remote_keys_table` - Gerencia chaves de paginação (prevKey, nextKey)
 - `pokemon_specie_table` - Dados da espécie e evoluções
 - `pokemon_evolution_table` - Estrutura da cadeia evolutiva
@@ -278,6 +302,7 @@ A aplicação possui testes unitários e de integração abrangentes:
 ✅ **Lazy Loading de Imagens (Coil)**: Carregamento assíncrono com cache em memória/disco e placeholders.  
 ✅ **Kotlin Coroutines & Flow**: Operações assíncronas sem bloqueio da UI main thread.  
 ✅ **ML Kit On-Device**: Tradução executada localmente sem requisições adicionais a APIs externas.  
+✅ **Jetpack Glance AppWidget**: Layouts reativos e inteligentes para a tela inicial sem causar consumo excessivo de bateria.  
 ✅ **State Preservation**: Manutenção do estado de rolagem com `rememberSaveable`.
 
 ---
@@ -285,9 +310,6 @@ A aplicação possui testes unitários e de integração abrangentes:
 ## 📝 Roadmap Futuro
 
 - [ ] **Gerenciador de Equipe (Team Builder)** - Montagem e salvamento de times de até 6 pokémons para batalha
-- [x] **Widget para Home Screen** - Widget interativo em Jetpack Glance com sorteador de Pokémons e atalho direto para detalhes
-- [ ] **Gritos do Pokémon (Pokémon Cries)** - Player de áudio integrado com Jetpack Media3/ExoPlayer para tocar os sons dos Pokémons
-- [ ] **Leitor por Voz (Pokédex Falante)** - Leitura audível das descrições via `TextToSpeech` nativo do Android
 - [ ] **Gráfico Radar de Stats** - Exibição de atributos em gráfico de radar/teia desenhado em Compose Canvas
 
 ---

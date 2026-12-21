@@ -11,7 +11,8 @@ data class PokemonDetails(
     val evolutions: List<Evolutions>,
     val doubleDamage: List<String>,
     val noDamage: List<String>,
-    val features: Features
+    val features: Features,
+    val criesUrl: String = ""
 )
 
 data class PokemonStats(

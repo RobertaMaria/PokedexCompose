@@ -10,7 +10,13 @@ data class PokemonDetailsResponse(
     @SerializedName("weight") val weight: Int,
     @SerializedName("types") val types: List<PokemonTypesResponse>,
     @SerializedName("stats") val stats: List<PokemonStatsResponse>,
-    @SerializedName("abilities") val abilities: List<PokemonAbilitiesResponse>
+    @SerializedName("abilities") val abilities: List<PokemonAbilitiesResponse>,
+    @SerializedName("cries") val cries: CriesResponse? = null
+)
+
+data class CriesResponse(
+    @SerializedName("latest") val latest: String? = null,
+    @SerializedName("legacy") val legacy: String? = null
 )
 
 data class ImageResponse(

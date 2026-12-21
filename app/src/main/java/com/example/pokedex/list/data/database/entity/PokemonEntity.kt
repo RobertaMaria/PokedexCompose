@@ -18,7 +18,8 @@ data class PokemonEntity(
     @ColumnInfo(name = "weight") var weight: Int,
     @ColumnInfo(name = "type") var type: List<String>,
     @ColumnInfo(name = "stats") var stats: List<PokemonStats>,
-    @ColumnInfo(name = "abilities") var abilities: List<String>
+    @ColumnInfo(name = "abilities") var abilities: List<String>,
+    @ColumnInfo(name = "cries_url") var criesUrl: String = ""
 )
 
 data class PokemonStats(

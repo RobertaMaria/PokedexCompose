@@ -43,7 +43,10 @@ class PokemonDetailsFactory(private val context: Context) {
                     gender = getGender(features.gender),
                     category = features.category.removePokemonSuffix(),
                     ability = features.ability.formatAbilities()
-                )
+                ),
+                criesUrl = criesUrl.ifBlank {
+                    "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/$id.ogg"
+                }
             )
         }
     }
