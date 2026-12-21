@@ -19,9 +19,11 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -79,10 +81,56 @@ sealed interface WidgetImageState {
 class PokedexWidget : GlanceAppWidget() {
 
     override val stateDefinition: GlanceStateDefinition<Preferences> = PreferencesGlanceStateDefinition
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val glanceContext = LocalContext.current
+            val widgetSize = LocalSize.current
+            val widgetWidth = widgetSize.width
+            val widgetHeight = widgetSize.height
+
+            val imageBoxSize = when {
+                widgetWidth >= 280.dp || widgetHeight >= 200.dp -> 92.dp
+                widgetWidth >= 200.dp || widgetHeight >= 150.dp -> 80.dp
+                else -> 68.dp
+            }
+
+            val imageIconSize = when {
+                widgetWidth >= 280.dp || widgetHeight >= 200.dp -> 80.dp
+                widgetWidth >= 200.dp || widgetHeight >= 150.dp -> 68.dp
+                else -> 54.dp
+            }
+
+            val placeholderIconSize = when {
+                widgetWidth >= 280.dp || widgetHeight >= 200.dp -> 60.dp
+                widgetWidth >= 200.dp || widgetHeight >= 150.dp -> 50.dp
+                else -> 42.dp
+            }
+
+            val nameFontSize = when {
+                widgetWidth >= 280.dp -> 17.sp
+                widgetWidth >= 200.dp -> 15.sp
+                else -> 13.sp
+            }
+
+            val headerFontSize = when {
+                widgetWidth >= 280.dp -> 15.sp
+                widgetWidth >= 200.dp -> 13.sp
+                else -> 12.sp
+            }
+
+            val buttonFontSize = when {
+                widgetWidth >= 280.dp -> 13.sp
+                widgetWidth >= 200.dp -> 11.sp
+                else -> 10.sp
+            }
+
+            val typeFontSize = when {
+                widgetWidth >= 280.dp -> 10.sp
+                else -> 8.sp
+            }
+
             val prefs = currentState<Preferences>()
             val pokemonId = prefs[POKEMON_ID_KEY] ?: 25
             val isLoadingPref = prefs[IS_LOADING_KEY] ?: false
@@ -215,7 +263,7 @@ class PokedexWidget : GlanceAppWidget() {
                             text = "Pokédex",
                             style = TextStyle(
                                 color = ColorProvider(Color.White),
-                                fontSize = 13.sp,
+                                fontSize = headerFontSize,
                                 fontWeight = FontWeight.Bold
                             )
                         )
@@ -224,7 +272,7 @@ class PokedexWidget : GlanceAppWidget() {
                             text = formattedId,
                             style = TextStyle(
                                 color = ColorProvider(Color(0xFFFFCC00)),
-                                fontSize = 13.sp,
+                                fontSize = headerFontSize,
                                 fontWeight = FontWeight.Bold
                             )
                         )
@@ -241,7 +289,7 @@ class PokedexWidget : GlanceAppWidget() {
                     ) {
                         Box(
                             modifier = GlanceModifier
-                                .size(72.dp)
+                                .size(imageBoxSize)
                                 .background(Color(0xFF2D2D44))
                                 .cornerRadius(12.dp),
                             contentAlignment = Alignment.Center
@@ -251,13 +299,13 @@ class PokedexWidget : GlanceAppWidget() {
                                 Image(
                                     provider = ImageProvider(bitmap),
                                     contentDescription = displayName,
-                                    modifier = GlanceModifier.size(64.dp)
+                                    modifier = GlanceModifier.size(imageIconSize)
                                 )
                             } else {
                                 Image(
                                     provider = ImageProvider(R.drawable.pokebola),
                                     contentDescription = displayName,
-                                    modifier = GlanceModifier.size(48.dp)
+                                    modifier = GlanceModifier.size(placeholderIconSize)
                                 )
                             }
                         }
@@ -271,7 +319,7 @@ class PokedexWidget : GlanceAppWidget() {
                                 text = displayName,
                                 style = TextStyle(
                                     color = ColorProvider(Color.White),
-                                    fontSize = 14.sp,
+                                    fontSize = nameFontSize,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
@@ -302,7 +350,7 @@ class PokedexWidget : GlanceAppWidget() {
                                             text = typeName.uppercase(Locale.getDefault()),
                                             style = TextStyle(
                                                 color = ColorProvider(Color.White),
-                                                fontSize = 9.sp,
+                                                fontSize = typeFontSize,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         )
@@ -332,7 +380,7 @@ class PokedexWidget : GlanceAppWidget() {
                                 text = buttonText,
                                 style = TextStyle(
                                     color = ColorProvider(Color.White),
-                                    fontSize = 11.sp,
+                                    fontSize = buttonFontSize,
                                     fontWeight = FontWeight.Medium,
                                     textAlign = TextAlign.Center
                                 )
@@ -354,7 +402,7 @@ class PokedexWidget : GlanceAppWidget() {
                                 text = "🔍 Detalhes",
                                 style = TextStyle(
                                     color = ColorProvider(Color.White),
-                                    fontSize = 11.sp,
+                                    fontSize = buttonFontSize,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
